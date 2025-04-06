@@ -69,6 +69,7 @@ function verDetalhes(id) {
   display: flex;
   justify-content: flex-end;
   margin-top: 20px;
+  border-bottom: 1px solid black;
 }
 
 .search-bar-wrapper {

@@ -10,7 +10,7 @@ const ucsId = route.params.id;
 const ucData = ref(null);
 
 onMounted(async () => {
-  const response = await axios.get(`http://localhost:3001/ucs/${ucsId}?_embed=turnos`);
+  const response = await axios.get(`http://localhost:3001/ucs/${ucsId}`);
   ucData.value = response.data;
 });
 

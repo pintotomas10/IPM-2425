@@ -1,7 +1,17 @@
 <script setup>
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 
 const route = useRoute();
+const router = useRouter();
+
+function gotoUC() {
+  router.push('/uc');
+}
+
+function gotoAlunos() {
+  router.push('/alunos');
+}
+
 </script>
 
 <template>
@@ -16,8 +26,8 @@ const route = useRoute();
       </div>
     </div>
     <div class="right-section">
-      <button :class="{ active: route.path.startsWith('/uc') }">UC</button>
-      <button :class="{ active: route.path.startsWith('/alunos')}">Alunos</button>
+      <button @click="gotoUC" :class="{ active: route.path.startsWith('/uc') }">UC</button>
+      <button @click="gotoAlunos" :class="{ active: route.path.startsWith('/alunos')}">Alunos</button>
       <button :class="{ active: route.path.startsWith('/salas') }">Salas</button>
       <button :class="{ active: route.path.startsWith('/pedidos') }">Pedidos</button>   
       <div class ="divisor">

@@ -2,10 +2,9 @@
 import { ref } from 'vue';
 import Axios from 'axios';
 import { useRouter } from 'vue-router';
-import {useLoginStore} from '../store/store.js';
+import { useLoginStore } from '../store/store.js';
 
 const router = useRouter();
-
 const loginApp = useLoginStore();
 
 const username = ref('');
@@ -14,23 +13,35 @@ const password = ref('');
 var loginError = ref(false);
 
 const login = () => {
-    Axios.get('http://localhost:3001/users')
-        .then(response => {
-            const users = response.data;
+  Axios.get('http://localhost:3001/users')
+    .then(response => {
+      const users = response.data;
 
-            const user = users.find(user => user.id === username.value && user.pass === password.value);
+      const user = users.find(
+        user => user.id === username.value && user.pass === password.value
+      );
 
-            if (user) {
-                loginApp.login(user.id, user.nome, user.pass, user.funcao);
-                router.push({ name:'UC' });
-            }
-        })
-        .catch(error => {
-            console.error('Error logging in:', error);
-            loginError.value = true;
-        });
+      if (user) {
+        // Guarda o user no store
+        loginApp.login(user.id, user.nome ?? '', user.pass, user.funcao ?? user.role);
+
+        // Redireciona com base no role/funcao
+        if (user.funcao === 'admin' || user.role === 'admin') {
+          router.push({ name: 'UC' });
+        } else if (user.funcao === 'aluno' || user.role === 'aluno') {
+          router.push({ name: 'Alunos' });
+        } else {
+          loginError.value = true;
+        }
+      } else {
+        loginError.value = true;
+      }
+    })
+    .catch(error => {
+      console.error('Error logging in:', error);
+      loginError.value = true;
+    });
 };
-
 </script>
 
 <!-- HTML -->

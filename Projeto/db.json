@@ -1,27 +1,244 @@
 {
   "users": [
-    { "id": "user1", "pass": "1234", "nome": "Alice", "funcao": "admin" },
-    { "id": "user2", "pass": "abcd", "nome": "Bob", "funcao": "user" }
+    {
+      "id": "admin",
+      "pass": "admin",
+      "nome": "Administrador",
+      "funcao": "admin"
+    },
+    {
+      "id": "a104975",
+      "pass": "1234",
+      "nome": "Maria Santos",
+      "funcao": "aluno"
+    }
   ],
   "ucs": [
-    { "id": 1, 
+    {
+      "id": "1",
       "nome": "Sistemas Operativos",
       "turnos": [
-        { "id": 1, "ucId": 1, "nome": "T1", "professor": "José Creissac", "sala": "CP1 0.08", "inscritos": 87, "capacidade": 100,"dia": "Monday", "inicio": "08:00","fim": "10:00"},
-        { "id": 2, "ucId": 1, "nome": "T2", "professor": "José Creissac", "sala": "CP1 0.08", "inscritos": 87, "capacidade": 100,"dia": "Tuesday", "inicio": "10:00","fim": "12:00" },
-        { "id": 3, "ucId": 1, "nome": "T1", "professor": "José Creissac", "sala": "CP1 0.08", "inscritos": 87, "capacidade": 100,"dia": "Wednesday", "inicio": "12:00","fim": "14:00"},
-        { "id": 4, "ucId": 1, "nome": "T2", "professor": "José Creissac", "sala": "CP1 0.08", "inscritos": 87, "capacidade": 100,"dia": "Thursday", "inicio": "14:00","fim": "16:00" },
-        { "id": 5, "ucId": 1, "nome": "T1", "professor": "José Creissac", "sala": "CP1 0.08", "inscritos": 87, "capacidade": 100,"dia": "Friday", "inicio": "16:00","fim": "18:00"},
-        { "id": 6, "ucId": 1, "nome": "T2", "professor": "José Creissac", "sala": "CP1 0.08", "inscritos": 87, "capacidade": 100,"dia": "Thursday", "inicio": "17:00","fim": "19:00"},
-        { "id": 7, "ucId": 1, "nome": "T2", "professor": "José Creissac", "sala": "CP1 0.08", "inscritos": 87, "capacidade": 100,"dia": "Wednesday", "inicio": "17:00","fim": "19:00"}
-      ] },
-    { "id": 2, "nome": "Programação Orientada a Objetos" },
-    { "id": 3, "nome": "Computação Gráfica" },
-    { "id": 4, "nome": "Sistemas Operativos" },
-    { "id": 5, "nome": "Programação Orientada a Objetos" },
-    { "id": 6, "nome": "Computação Gráfica" },
-    { "id": 7, "nome": "Sistemas Operativos" },
-    { "id": 8, "nome": "Programação Orientada a Objetos" },
-    { "id": 9, "nome": "Computação Gráfica" }
+        {
+          "nome": "T1",
+          "professor": "Creissac",
+          "sala": "CP1 0.08",
+          "dia": "Monday",
+          "inicio": "08:00",
+          "fim": "10:00",
+          "capacidade": 100
+        },
+        {
+          "nome": "T2",
+          "professor": "Creissac",
+          "sala": "CP1 0.08",
+          "dia": "Tuesday",
+          "inicio": "10:00",
+          "fim": "12:00",
+          "capacidade": 100
+        },
+        {
+          "nome": "TP1",
+          "professor": "Creissac",
+          "sala": "CP1 0.08",
+          "dia": "Wednesday",
+          "inicio": "12:00",
+          "fim": "14:00",
+          "capacidade": 25
+        },
+        {
+          "nome": "TP2",
+          "professor": "Creissac",
+          "sala": "CP1 0.08",
+          "dia": "Thursday",
+          "inicio": "14:00",
+          "fim": "16:00",
+          "capacidade": 25
+        }
+      ]
+    },
+    {
+      "id": "4",
+      "nome": "Lógica",
+      "turnos": [
+        {
+          "nome": "T1",
+          "professor": "Lurdes Teixeira",
+          "sala": "CP1 1.01",
+          "dia": "Tuesday",
+          "inicio": "08:00",
+          "fim": "10:00",
+          "capacidade": 100
+        },
+        {
+          "nome": "TP1",
+          "professor": "Cláudia Araújo",
+          "sala": "CP1 1.02",
+          "dia": "Thursday",
+          "inicio": "14:00",
+          "fim": "16:00",
+          "capacidade": 20
+        }
+      ]
+    },
+    {
+      "id": "6",
+      "nome": "Programação Imperativa",
+      "turnos": [
+        {
+          "nome": "T1",
+          "professor": "João Fernandes",
+          "sala": "CP2 2.03",
+          "dia": "Monday",
+          "inicio": "14:00",
+          "fim": "16:00",
+          "capacidade": 100
+        },
+        {
+          "nome": "TP1",
+          "professor": "Manuel Alves",
+          "sala": "CP2 2.04",
+          "dia": "Wednesday",
+          "inicio": "10:00",
+          "fim": "12:00",
+          "capacidade": 15
+        }
+      ]
+    },
+    {
+      "id": "2",
+      "nome": "Programação Orientada a Objetos"
+    },
+    {
+      "id": "3",
+      "nome": "Computação Gráfica"
+    },
+    {
+      "id": "5",
+      "nome": "Segurança de Sistemas Informáticos"
+    }
+  ],
+  "alunos": [
+    {
+      "numero": "a104975",
+      "nome": "Maria Santos",
+      "dataNascimento": "03/08/2006",
+      "estatuto": "sim",
+      "ano": 1,
+      "inscricoes": [
+        {
+          "ucId": 1,
+          "teorico": "T1",
+          "pratico": "TP1"
+        },
+        {
+          "ucId": 4,
+          "teorico": "T1",
+          "pratico": "TP1"
+        },
+        {
+          "ucId": 6,
+          "teorico": "T1",
+          "pratico": "TP1"
+        },
+        {
+          "ucId": 1,
+          "teorico": "T1",
+          "pratico": "TP1"
+        },
+        {
+          "ucId": 4,
+          "teorico": "T1",
+          "pratico": "TP1"
+        },
+        {
+          "ucId": 6,
+          "teorico": "T1",
+          "pratico": "TP1"
+        }
+      ],
+      "id": "cca9"
+    },
+    {
+      "numero": "a456455",
+      "nome": "Antonio Fontes",
+      "dataNascimento": "03/08/2006",
+      "estatuto": "nao",
+      "ano": 2,
+      "inscricoes": [
+        {
+          "ucId": 1,
+          "teorico": "T2",
+          "pratico": "TP2"
+        },
+        {
+          "ucId": 4,
+          "teorico": "T1",
+          "pratico": "TP1"
+        }
+      ],
+      "id": "eb7b"
+    },
+    {
+      "numero": "a456456",
+      "nome": "Bernardo Maria",
+      "dataNascimento": "03/08/2006",
+      "estatuto": "sim",
+      "ano": 1,
+      "inscricoes": [
+        {
+          "ucId": 1,
+          "teorico": "T1",
+          "pratico": "TP2"
+        },
+        {
+          "ucId": 6,
+          "teorico": "T1",
+          "pratico": "TP1"
+        }
+      ],
+      "id": "f606"
+    },
+    {
+      "numero": "a678578",
+      "nome": "Joana Espinho",
+      "dataNascimento": "03/08/2006",
+      "estatuto": "sim",
+      "ano": 5,
+      "inscricoes": [
+        {
+          "ucId": 4,
+          "teorico": "T1",
+          "pratico": "TP1"
+        },
+        {
+          "ucId": 6,
+          "teorico": "T1",
+          "pratico": "TP1"
+        }
+      ],
+      "id": "72a4"
+    }
+  ],
+  "salas": [
+    {
+      "id": "CP1 0.08",
+      "capacidade": 100
+    },
+    {
+      "id": "CP1 1.01",
+      "capacidade": 100
+    },
+    {
+      "id": "CP1 1.02",
+      "capacidade": 100
+    },
+    {
+      "id": "CP2 2.03",
+      "capacidade": 100
+    },
+    {
+      "id": "CP2 2.04",
+      "capacidade": 100
+    }
   ]
 }

@@ -4,8 +4,9 @@
 Conceber e implementar uma interface de utilizador de um sistema para auxiliar o diretor de curso na gestão dos turnos práticos de um semestre de um curso.
 
 ## Execução do sistema 
-        cd esideal
+        cd Projeto
         npm install
+        npm install json-server
         npm run dev
 
 

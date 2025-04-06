@@ -3,6 +3,9 @@ import Login from './pages/Login.vue'
 import UCPage from './pages/UC.vue'
 import UCDetalhes from './pages/UCDetalhes.vue'
 import Horario from './pages/Horario.vue';
+import Alunos from './pages/Alunos.vue';
+import AlunosDetalhes from "./pages/AlunosDetalhes.vue";
+import EditarTurno from "./pages/EditarTurno.vue";
 
 const links = [
     {
@@ -30,6 +33,21 @@ const links = [
         path: '/uc/:id/horario',
         name: 'Horario',
         component: Horario
+    },
+    {
+        path: '/alunos',
+        name: 'Alunos',
+        component: Alunos
+    },
+    {
+        path: '/alunos/:id',
+        name: 'AlunosDetalhes',
+        component: AlunosDetalhes
+    },
+    {
+        path: '/alunos/:id/editar-turno/:ucId/:tipoTurno',
+        name: 'EditarTurno',
+        component: EditarTurno
       }
 ];
 

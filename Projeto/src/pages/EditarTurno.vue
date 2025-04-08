@@ -84,7 +84,7 @@ function getTurnosDisponiveis() {
     <!-- Info à esquerda -->
     <div class="col-esquerda">
       <p><strong>{{ aluno.nome }}</strong></p>
-      <p>{{ aluno.numero.toUpperCase() }}</p>
+      <p>{{ aluno.id.toUpperCase() }}</p>
       <p>Data Nascimento: {{ aluno.dataNascimento }}</p>
       <p>Estatuto: {{ aluno.estatuto === 'sim' ? 'Sim' : 'Não' }}</p>
       <p>Ano : {{ aluno.ano }}º</p>

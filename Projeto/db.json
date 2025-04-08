@@ -25,7 +25,8 @@
           "dia": "Monday",
           "inicio": "08:00",
           "fim": "10:00",
-          "capacidade": 100
+          "capacidade": 100,
+          "alunosInscritos": 0
         },
         {
           "nome": "T2",
@@ -34,7 +35,8 @@
           "dia": "Tuesday",
           "inicio": "10:00",
           "fim": "12:00",
-          "capacidade": 100
+          "capacidade": 30,
+          "alunosInscritos": 0
         },
         {
           "nome": "TP1",
@@ -43,7 +45,8 @@
           "dia": "Wednesday",
           "inicio": "12:00",
           "fim": "14:00",
-          "capacidade": 25
+          "capacidade": 25,
+          "alunosInscritos": 0
         },
         {
           "nome": "TP2",
@@ -52,7 +55,34 @@
           "dia": "Thursday",
           "inicio": "14:00",
           "fim": "16:00",
-          "capacidade": 25
+          "capacidade": 25,
+          "alunosInscritos": 0
+        }
+      ]
+    },
+    {
+      "id": "2",
+      "nome": "Programação Orientada a Objetos",
+      "turnos": [
+        {
+          "nome": "T1",
+          "professor": "Lurdes Teixeira",
+          "sala": "CP1 1.01",
+          "dia": "Tuesday",
+          "inicio": "14:00",
+          "fim": "16:00",
+          "capacidade": 100,
+          "alunosInscritos": 0
+        },
+        {
+          "nome": "TP1",
+          "professor": "Cláudia Araújo",
+          "sala": "CP1 1.02",
+          "dia": "Thursday",
+          "inicio": "14:00",
+          "fim": "16:00",
+          "capacidade": 20,
+          "alunosInscritos": 0
         }
       ]
     },
@@ -67,7 +97,8 @@
           "dia": "Tuesday",
           "inicio": "08:00",
           "fim": "10:00",
-          "capacidade": 100
+          "capacidade": 100,
+          "alunosInscritos": 0
         },
         {
           "nome": "TP1",
@@ -76,7 +107,8 @@
           "dia": "Thursday",
           "inicio": "14:00",
           "fim": "16:00",
-          "capacidade": 20
+          "capacidade": 20,
+          "alunosInscritos": 0
         }
       ]
     },
@@ -91,7 +123,8 @@
           "dia": "Monday",
           "inicio": "14:00",
           "fim": "16:00",
-          "capacidade": 100
+          "capacidade": 100,
+          "alunosInscritos": 0
         },
         {
           "nome": "TP1",
@@ -100,7 +133,8 @@
           "dia": "Wednesday",
           "inicio": "10:00",
           "fim": "12:00",
-          "capacidade": 15
+          "capacidade": 15,
+          "alunosInscritos": 0
         }
       ]
     },
@@ -119,7 +153,7 @@
   ],
   "alunos": [
     {
-      "numero": "a104975",
+      "id": "a104975",
       "nome": "Maria Santos",
       "dataNascimento": "03/08/2006",
       "estatuto": "sim",
@@ -128,22 +162,7 @@
         {
           "ucId": 1,
           "teorico": "T1",
-          "pratico": "TP1"
-        },
-        {
-          "ucId": 4,
-          "teorico": "T1",
-          "pratico": "TP1"
-        },
-        {
-          "ucId": 6,
-          "teorico": "T1",
-          "pratico": "TP1"
-        },
-        {
-          "ucId": 1,
-          "teorico": "T1",
-          "pratico": "TP1"
+          "pratico": "TP2"
         },
         {
           "ucId": 4,
@@ -155,11 +174,10 @@
           "teorico": "T1",
           "pratico": "TP1"
         }
-      ],
-      "id": "cca9"
+      ]
     },
     {
-      "numero": "a456455",
+      "id": "a456455",
       "nome": "Antonio Fontes",
       "dataNascimento": "03/08/2006",
       "estatuto": "nao",
@@ -175,11 +193,10 @@
           "teorico": "T1",
           "pratico": "TP1"
         }
-      ],
-      "id": "eb7b"
+      ]
     },
     {
-      "numero": "a456456",
+      "id": "a456456",
       "nome": "Bernardo Maria",
       "dataNascimento": "03/08/2006",
       "estatuto": "sim",
@@ -195,11 +212,10 @@
           "teorico": "T1",
           "pratico": "TP1"
         }
-      ],
-      "id": "f606"
+      ]
     },
     {
-      "numero": "a678578",
+      "id": "a678578",
       "nome": "Joana Espinho",
       "dataNascimento": "03/08/2006",
       "estatuto": "sim",
@@ -215,8 +231,7 @@
           "teorico": "T1",
           "pratico": "TP1"
         }
-      ],
-      "id": "72a4"
+      ]
     }
   ],
   "salas": [
@@ -239,6 +254,18 @@
     {
       "id": "CP2 2.04",
       "capacidade": 100
+    }
+  ],
+  "pedidos": [
+    {
+      "id": "1",
+      "tipo": "trocaTurno",
+      "alunoId": "a104975",
+      "ucId": 1,
+      "turnoNovo": "T2",
+      "tipoTurno": "teorico",
+      "descricao": "Quero trocar para o T2",
+      "estado": "pendente"
     }
   ]
 }

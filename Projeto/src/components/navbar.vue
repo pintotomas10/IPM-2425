@@ -12,6 +12,13 @@ function gotoAlunos() {
   router.push('/alunos');
 }
 
+function gotoSalas(){
+  router.push('/salas')
+}
+
+function gotoPedidos(){
+  router.push('/pedidos')
+}
 </script>
 
 <template>
@@ -28,8 +35,8 @@ function gotoAlunos() {
     <div class="right-section">
       <button @click="gotoUC" :class="{ active: route.path.startsWith('/uc') }">UC</button>
       <button @click="gotoAlunos" :class="{ active: route.path.startsWith('/alunos')}">Alunos</button>
-      <button :class="{ active: route.path.startsWith('/salas') }">Salas</button>
-      <button :class="{ active: route.path.startsWith('/pedidos') }">Pedidos</button>   
+      <button @click="gotoSalas" :class="{ active: route.path.startsWith('/salas') }">Salas</button>
+      <button @click="gotoPedidos" :class="{ active: route.path.startsWith('/pedidos') }">Pedidos</button>   
       <div class ="divisor">
         <hr />
         <div class ="leave-box">

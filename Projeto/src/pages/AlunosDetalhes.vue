@@ -14,7 +14,7 @@ const alunoId = route.params.id;
 onMounted(async () => {
   try {
     const alunoRes = await axios.get(`http://localhost:3001/alunos?numero=${alunoId}`);
-    aluno.value = alunoRes.data[0]; // como vem um array
+    aluno.value = alunoRes.data[0];
 
     const ucsRes = await axios.get(`http://localhost:3001/ucs`);
     ucs.value = ucsRes.data;
@@ -50,7 +50,7 @@ function voltar() {
     <div class="painel">
       <div class="cabecalho">
         <div>
-          <h2>{{ aluno.nome }} - {{ aluno.numero.toUpperCase() }}</h2>
+          <h2>{{ aluno.nome }} - {{ aluno.id.toUpperCase() }}</h2>
           <p>Data Nascimento: {{ aluno.dataNascimento }}</p>
           <p>Estatuto: {{ aluno.estatuto === 'sim' ? 'Sim' : 'Não' }}</p>
           <p>Ano: {{ aluno.ano }}º</p>
@@ -114,7 +114,11 @@ function voltar() {
   border-radius: 8px;
   border: none;
   font-weight: bold;
+}
+
+.btn-voltar:hover{
   cursor: pointer;
+  background-color: #1a0f7c;
 }
 
 .uc-box {
@@ -145,7 +149,11 @@ function voltar() {
   padding: 4px 12px;
   border-radius: 6px;
   border: none;
-  cursor: pointer;
   font-weight: bold;
+}
+
+.btn-editar:hover {
+  cursor: pointer;
+  background-color: #1a0f7c;
 }
 </style>

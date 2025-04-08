@@ -1,0 +1,352 @@
+<script setup>
+import { ref, onMounted, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import axios from 'axios'
+
+const pedido = ref(null)
+const ucNome = ref('')
+const autorNome = ref('')
+const estatuto = ref('')
+const route = useRoute()
+const router = useRouter()
+
+const showConfirmPopup = ref(false)
+const showRefusePopup = ref(false)
+const erroValidacao = ref('')
+const inscricoesAluno = ref([])
+const ucsStore = ref([])
+
+const validarPedido = () => {
+  const uc = ucsStore.value.find(u => u.id == pedido.value.ucId)
+  if (!uc) return
+
+  const turnoNovo = uc.turnos.find(t => t.nome === pedido.value.turnoNovo)
+  if (!turnoNovo) {
+    erroValidacao.value = 'Turno pretendido não encontrado.'
+    return
+  }
+
+  if (turnoNovo.alunosInscritos >= turnoNovo.capacidade) {
+    erroValidacao.value = 'O turno pretendido está cheio.'
+    return
+  }
+
+  const turnoNovoDia = turnoNovo.dia
+  const turnoNovoInicio = turnoNovo.inicio
+  const turnoNovoFim = turnoNovo.fim
+
+  const inscricoesOutras = inscricoesAluno.value.filter(i => i.ucId !== pedido.value.ucId)
+  const colide = inscricoesOutras.some(inscricao => {
+    const uc = ucsStore.value.find(u => u.id == inscricao.ucId)
+    if (!uc) return false
+
+    const turnos = [
+      uc.turnos?.find(t => t.nome === inscricao.teorico),
+      uc.turnos?.find(t => t.nome === inscricao.pratico)
+    ].filter(Boolean)
+
+    return turnos.some(t =>
+      t.dia === turnoNovoDia &&
+      !(turnoNovoFim <= t.inicio || turnoNovoInicio >= t.fim)
+    )
+  })
+
+  if (colide) {
+    erroValidacao.value = 'O novo turno colide com outro turno onde o aluno está inscrito.'
+  }
+}
+
+onMounted(async () => {
+  const { id } = route.params
+  const [p, alunos, ucs] = await Promise.all([
+    axios.get(`http://localhost:3001/pedidos/${id}`),
+    axios.get(`http://localhost:3001/alunos`),
+    axios.get(`http://localhost:3001/ucs`)
+  ])
+  pedido.value = p.data
+  ucsStore.value = ucs.data
+
+  const autorId = pedido.value.alunoId
+  const aluno = alunos.data.find(a => a.id === autorId)
+  autorNome.value = aluno?.nome || 'Desconhecido'
+  estatuto.value = aluno?.estatuto === 'sim' ? 'Sim' : 'Não'
+  inscricoesAluno.value = aluno?.inscricoes || []
+
+  const inscricaoUc = inscricoesAluno.value.find(i => i.ucId == pedido.value.ucId)
+  if (inscricaoUc) {
+    pedido.value.turnoAtual =
+      pedido.value.tipoTurno === 'teorico'
+        ? inscricaoUc.teorico
+        : inscricaoUc.pratico
+  }
+
+  ucNome.value = ucs.data.find(u => u.id == pedido.value.ucId)?.nome || ''
+})
+
+watch([pedido, ucsStore], ([p, u]) => {
+  if (p && u.length) validarPedido()
+})
+
+const confirmarPedido = async () => {
+  erroValidacao.value = ''
+
+  const uc = ucsStore.value.find(u => u.id == pedido.value.ucId)
+  if (!uc) return
+
+  const turnoNovo = uc.turnos.find(t => t.nome === pedido.value.turnoNovo)
+  if (!turnoNovo) {
+    erroValidacao.value = 'Turno pretendido não encontrado.'
+    return
+  }
+
+  if (turnoNovo.alunosInscritos >= turnoNovo.capacidade) {
+    erroValidacao.value = 'O turno pretendido está cheio.'
+    return
+  }
+
+  const turnoNovoDia = turnoNovo.dia
+  const turnoNovoInicio = turnoNovo.inicio
+  const turnoNovoFim = turnoNovo.fim
+
+  const inscricoesOutras = inscricoesAluno.value.filter(i => i.ucId !== pedido.value.ucId)
+  const colide = inscricoesOutras.some(inscricao => {
+    const uc = ucsStore.value.find(u => u.id == inscricao.ucId)
+    if (!uc) return false
+
+    const turnos = [
+      uc.turnos?.find(t => t.nome === inscricao.teorico),
+      uc.turnos?.find(t => t.nome === inscricao.pratico)
+    ].filter(Boolean)
+
+    return turnos.some(t =>
+      t.dia === turnoNovoDia &&
+      !(turnoNovoFim <= t.inicio || turnoNovoInicio >= t.fim)
+    )
+  })
+
+  if (colide) {
+    erroValidacao.value = 'O novo turno colide com outro turno onde o aluno está inscrito.'
+    return
+  }
+
+  turnoNovo.alunosInscritos += 1
+  await axios.patch(`http://localhost:3001/pedidos/${pedido.value.id}`, { estado: 'aceite' })
+  router.push({ name: 'Pedidos' })
+}
+
+const recusarPedido = async () => {
+  await axios.patch(`http://localhost:3001/pedidos/${pedido.value.id}`, { estado: 'recusado' })
+  showRefusePopup.value = true
+}
+</script>
+
+
+<template>
+  <div class="pedido-detalhes" v-if="pedido">
+    <div class="pedido-box">
+      <div class="cabecalho">
+        <div><strong>Tipo:</strong> {{ pedido.tipo === 'trocaTurno' ? 'Troca de Turno' : 'Troca de Sala' }}</div>
+        <div><strong>UC:</strong> {{ ucNome }}</div>
+      </div>
+
+      <div class="info">
+        <div><strong>Pedido efetuado por:</strong> {{ autorNome }}</div>
+        <div><strong>Estatuto:</strong> {{ estatuto }}</div>
+        <div><strong>Estado:</strong> {{ pedido.estado }}</div>
+      </div>
+
+      <div>
+        <strong>Descrição:</strong>
+        <p class="descricao">{{ pedido.descricao }}</p>
+      </div>
+
+      <div class="campos">
+        <div class="campos-turno">
+          <strong>Turno a alterar:</strong> <span class="tag">{{ pedido.turnoAtual }}</span>
+        </div>
+        <div class="campos-turno">
+          <strong>Turno pretendido:</strong> <span class="tag">{{ pedido.turnoNovo }}</span>
+        </div>
+      </div>
+
+      <div v-if="erroValidacao" class="erro-msg">{{ erroValidacao }}</div>
+
+      <div class="botoes">
+        <button @click="router.push({ name: 'Pedidos' })">Voltar</button>
+        <div>
+          <button style="margin-right: 15px; width: 105px;" @click="showRefusePopup = true">Recusar</button>
+          <button style="width: 105px;" @click="showConfirmPopup = true">Confirmar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Popup de Confirmação -->
+    <div v-if="showConfirmPopup" class="popup-overlay">
+      <div class="popup-box">
+        <h3>Confirmar ação</h3>
+        <p>Troca do turno {{ pedido.turnoAtual }} para o turno {{ pedido.turnoNovo }}</p>
+        <div class="popup-actions">
+          <button class="cancelar" @click="showConfirmPopup = false">Cancelar</button>
+          <button class="confirmar" @click="confirmarPedido">Confirmar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Popup de Recusa -->
+    <div v-if="showRefusePopup" class="popup-overlay">
+      <div class="popup-box">
+        <h3>Pedido Eliminado</h3>
+        <div class="popup-actions center">
+          <button class="confirmar" @click="router.push({ name: 'Pedidos' })">Fechar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.pedido-detalhes {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #d9d9d9;
+  margin-top: 100px;
+}
+
+.pedido-box {
+  background: white;
+  padding: 24px;
+  border-radius: 12px;
+  width: 750px;
+  box-shadow: 0px 0px 8px rgba(0, 0, 0, 0.1);
+}
+
+.cabecalho {
+  display: flex;
+  justify-content: space-between;
+  font-size: 18px;
+  margin-bottom: 30px;
+}
+
+.info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 16px;
+  margin-bottom: 6px;
+}
+
+.descricao {
+  width: 100%;
+  height: 90px;
+  border-radius: 8px;
+  margin: 10px 0 20px;
+  padding: 10px;
+  font-size: 14px;
+  border: 1px solid black;
+}
+
+.campos {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-size: 16px;
+  margin-bottom: 20px;
+}
+
+.campos-turno {
+  display: flex;
+  justify-content: space-between;
+  width: 300px;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.tag {
+  background: #d9d9d9;
+  padding: 4px 12px;
+  border-radius: 8px;
+  font-weight: bold;
+  margin-left: 8px;
+}
+
+.botoes {
+  display: flex;
+  justify-content: space-between;
+}
+
+.botoes button {
+  padding: 8px 20px;
+  border: none;
+  border-radius: 10px;
+  font-size: 15px;
+  cursor: pointer;
+  background-color: #0B074D;
+  color: white;
+}
+
+.popup-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+}
+
+.popup-box {
+  background-color: #d9d9d9;
+  padding: 20px 30px;
+  border-radius: 12px;
+  text-align: center;
+  width: 300px;
+}
+
+.popup-box h3 {
+  margin-bottom: 15px;
+}
+
+.popup-actions {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 20px;
+}
+
+.popup-actions.center {
+  justify-content: center;
+}
+
+.popup-actions button {
+  padding: 6px 16px;
+  border-radius: 12px;
+  border: none;
+  font-size: 14px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.cancelar {
+  background-color: white;
+  border: 1px solid #0B074D;
+  color: #0B074D;
+}
+
+.confirmar {
+  background-color: #0B074D;
+  color: white;
+}
+
+.erro-msg {
+  background-color: #ffcccc;
+  color: #900;
+  border: 1px solid #900;
+  padding: 8px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+  text-align: center;
+}
+</style>

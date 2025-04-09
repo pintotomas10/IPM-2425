@@ -52,7 +52,7 @@ const login = () => {
                 <img class="logo-icon" src="/public/icons/logo.svg">
             </div>
         </div>
-        <div class="container">
+        <div class="container-login">
             <div class="login-box">
             <h1>Login</h1>
             <p>Entre na sua conta</p>
@@ -112,7 +112,7 @@ body {
   
 }
 
-.container {
+.container-login {
   display: flex;
   justify-content: center;
   align-items: center;

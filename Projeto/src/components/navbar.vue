@@ -19,6 +19,10 @@ function gotoSalas(){
 function gotoPedidos(){
   router.push('/pedidos')
 }
+
+function gotoLogin(){
+  router.push('/login')
+}
 </script>
 
 <template>
@@ -39,7 +43,7 @@ function gotoPedidos(){
       <button @click="gotoPedidos" :class="{ active: route.path.startsWith('/pedidos') }">Pedidos</button>   
       <div class ="divisor">
         <hr />
-        <div class ="leave-box">
+        <div @click="gotoLogin" class ="leave-box">
           <img class="leave-icon" src="../../public/icons/leave.svg">
         </div>
       </div>

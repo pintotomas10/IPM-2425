@@ -34,11 +34,9 @@ function verHorario() {
       </div>
     </div>
 
-    <hr />
-
-    <div class="turnos-container">
-      <div class="turno-list">
-        <div v-for="turno in ucData.turnos" :key="turno.id" class="turno-card">
+    <div class="container">
+      <div class="list">
+        <div v-for="turno in ucData.turnos" :key="turno.id" class="card">
           <div class="turno-info">
             <div class="turno-nome">{{ turno.nome }}</div>
             <div class="turno-detalhes">
@@ -61,7 +59,7 @@ function verHorario() {
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin-top: 80px;
+  margin-top: 60px;
   padding: 20px;
   background: #d9d9d9;
 }
@@ -71,6 +69,7 @@ function verHorario() {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  border-bottom: 1px solid black;
 }
 
 .top-buttons {
@@ -84,47 +83,11 @@ function verHorario() {
   border: none;
   padding: 10px 20px;
   border-radius: 10px;
+}
+
+.btn:hover {
   cursor: pointer;
-}
-
-hr {
-  border: none;
-  border-top: 1px solid black;
-  margin: 20px 0;
-  width: 670px;
-}
-
-.turnos-container {
-  width: 670px;
-  height: 600px;
-  background-color: #d9d9d9;
-  border-radius: 12px;
-  overflow: hidden;
-  padding: 20px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.turno-list {
-  flex: 1;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  width: 100%;
-  padding-right: 4px;
-}
-
-.turno-card {
-  width: 600px;
-  background-color: white;
-  border-radius: 12px;
-  padding: 16px 24px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border: 1px solid #ccc;
+  background-color: #1a0f7c;
 }
 
 .turno-nome {

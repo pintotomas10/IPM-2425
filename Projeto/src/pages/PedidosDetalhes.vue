@@ -134,11 +134,12 @@ const confirmarPedido = async () => {
   router.push({ name: 'Pedidos' })
 }
 
-const recusarPedido = async () => {
+const confirmarRecusa = async () => {
   await axios.patch(`http://localhost:3001/pedidos/${pedido.value.id}`, { estado: 'recusado' })
-  showRefusePopup.value = true
+  router.push({ name: 'Pedidos' })
 }
 </script>
+
 
 
 <template>
@@ -180,7 +181,6 @@ const recusarPedido = async () => {
       </div>
     </div>
 
-    <!-- Popup de Confirmação -->
     <div v-if="showConfirmPopup" class="popup-overlay">
       <div class="popup-box">
         <h3>Confirmar ação</h3>
@@ -192,15 +192,16 @@ const recusarPedido = async () => {
       </div>
     </div>
 
-    <!-- Popup de Recusa -->
     <div v-if="showRefusePopup" class="popup-overlay">
       <div class="popup-box">
-        <h3>Pedido Eliminado</h3>
-        <div class="popup-actions center">
-          <button class="confirmar" @click="router.push({ name: 'Pedidos' })">Fechar</button>
+        <h3>Recusar Pedido</h3>
+        <div class="popup-actions">
+          <button class="cancelar" @click="showRefusePopup = false">Cancelar</button>
+          <button class="confirmar" @click="confirmarRecusa">Confirmar</button>
         </div>
       </div>
     </div>
+
   </div>
 </template>
 

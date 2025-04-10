@@ -11,7 +11,7 @@ const dias = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
 const horas = [
   '08:00', '09:00', '10:00', '11:00',
   '12:00', '13:00', '14:00', '15:00',
-  '16:00', '17:00', '18:00', '19:00'
+  '16:00', '17:00', '18:00', '19:00', '20:00'
 ];
 
 onMounted(async () => {
@@ -23,14 +23,13 @@ function voltar() {
   router.push(`/uc/${route.params.id}`);
 }
 
-// Calcula a posição do turno com base na grelha
 function calcTurnoStyle(turno) {
   const colIndex = dias.indexOf(turno.dia);
   const rowStart = horas.indexOf(turno.inicio);
   const rowEnd = horas.indexOf(turno.fim);
 
-  const cellWidth = 120;   // largura célula
-  const cellHeight = 60;   // altura célula
+  const cellWidth = 200;   // largura célula
+  const cellHeight = 45;   // altura célula
   const headerHeight = 40; // altura header
   const timeColWidth = 80; // largura horas
 
@@ -49,12 +48,11 @@ function calcTurnoStyle(turno) {
     <div class="header">
       <h1>{{ uc.nome }}</h1>
       <div>
-        <button @click="voltar" class="btn">Voltar</button>
+        <button @click="voltar" class="voltar-button">Voltar</button>
       </div>
     </div>
 
     <div class="timetable-wrapper">
-      <!-- Grelha base -->
       <div class="grid">
         <div class="header-cell"></div>
         <div v-for="dia in dias" :key="dia" class="day-header">{{ dia }}</div>
@@ -85,26 +83,31 @@ function calcTurnoStyle(turno) {
   margin-top: 40px;
   background: #d9d9d9;
   padding: 20px;
-  min-height: 100vh;
   display: flex;
   flex-direction: column;
   align-items: center;
 }
 
 .header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  width: 800px;
+    margin-top: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: 35px;
+    width: 1050px;
 }
 
-.btn {
+.voltar-button {
   background-color: #0b074d;
   color: white;
   padding: 10px 20px;
   border-radius: 10px;
   border: none;
+}
+
+.voltar-button:hover{
   cursor: pointer;
+  background-color: #1a1a99;
 }
 
 .timetable-wrapper {
@@ -115,15 +118,15 @@ function calcTurnoStyle(turno) {
 
 .grid {
   display: grid;
-  grid-template-columns: 80px repeat(5, 120px);
-  grid-template-rows: 40px repeat(12, 60px);
+  grid-template-columns: 80px repeat(5, 200px);
+  grid-template-rows: 40px repeat(13, 45px);
   background: #aaa;
 }
 
 .day-header,
 .hour-label {
   background: white;
-  border: 1px solid #888;
+  border: 1px solid gray;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -132,7 +135,7 @@ function calcTurnoStyle(turno) {
 
 .cell {
   background: white;
-  border: 1px solid #ccc;
+  border: 1px solid gray;
 }
 
 .turno-overlay {

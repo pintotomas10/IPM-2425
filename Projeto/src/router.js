@@ -9,6 +9,7 @@ import EditarTurno from "./pages/EditarTurno.vue";
 import Salas from "./pages/Salas.vue";
 import Pedidos from "./pages/Pedidos.vue";
 import PedidosDetalhes from "./pages/PedidosDetalhes.vue";
+import HorarioAluno from "./pages/HorarioAluno.vue";
 
 const links = [
     {
@@ -48,6 +49,11 @@ const links = [
         component: AlunosDetalhes
     },
     {
+        path: '/alunos/:id/horario-aluno/',
+        name: 'HorarioAluno',
+        component: HorarioAluno
+    },
+    {
         path: '/alunos/:id/editar-turno/:ucId/:tipoTurno',
         name: 'EditarTurno',
         component: EditarTurno
@@ -67,6 +73,7 @@ const links = [
         name: 'PedidosDetalhes',
         component: PedidosDetalhes
       }
+      
 ];
 
 const router = createRouter({   

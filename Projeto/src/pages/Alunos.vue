@@ -4,35 +4,71 @@ import { useRouter } from 'vue-router';
 import axios from 'axios';
 
 const alunos = ref([]);
-const searchTerm = ref('');
+const ucs = ref([]);
+const search = ref('');
 const router = useRouter();
 
 onMounted(async () => {
-  const response = await axios.get('http://localhost:3001/alunos');
-  alunos.value = response.data;
+  const [alunosRes, ucsRes] = await Promise.all([
+    axios.get('http://localhost:3001/alunos'),
+    axios.get('http://localhost:3001/ucs')
+  ]);
+  alunos.value = alunosRes.data;
+  ucs.value = ucsRes.data;
 });
 
 const filteredAlunos = computed(() => {
   return alunos.value.filter((aluno) =>
-    aluno.nome.toLowerCase().includes(searchTerm.value.toLowerCase()) ||
-    aluno.id.toLowerCase().includes(searchTerm.value.toLowerCase())
+    aluno.nome.toLowerCase().includes(search.value.toLowerCase()) ||
+    aluno.id.toLowerCase().includes(search.value.toLowerCase())
   );
 });
 
 function verDetalhes(aluno) {
   router.push({ name: 'AlunosDetalhes', params: { id: aluno.id } });
+}
 
+// 🧠 Verifica se um aluno tem turnos em falta ou sobrepostos
+function horarioCheck(aluno) {
+  const inscricoes = aluno.inscricoes || [];
+
+  // Verifica se há inscrição sem turno teórico ou prático
+  const hasTurnoIncompleto = inscricoes.some(insc => !insc.teorico || !insc.pratico);
+
+  // Coleta todos os turnos com horários
+  const turnos = [];
+
+  for (const insc of inscricoes) {
+    const uc = ucs.value.find(u => u.id == insc.ucId);
+    if (!uc || !uc.turnos) continue;
+
+    const teorico = uc.turnos.find(t => t.nome === insc.teorico);
+    const pratico = uc.turnos.find(t => t.nome === insc.pratico);
+
+    if (teorico) turnos.push(teorico);
+    if (pratico) turnos.push(pratico);
+  }
+
+  // Verifica sobreposições
+  const hasSobreposicao = turnos.some((t1, i) => {
+    return turnos.slice(i + 1).some(t2 =>
+      t1.dia === t2.dia && !(t1.fim <= t2.inicio || t1.inicio >= t2.fim)
+    );
+  });
+
+  return hasTurnoIncompleto || hasSobreposicao;
 }
 </script>
+
 
 <template>
   <div class="box">
     <div class="search-bar-box">
       <div style="margin-left: 20px;">
-        <button class="publicar-horario">Publicar Horario</button>
+        <button class="publicar-horario">Publicar Horários</button>
       </div>
       <div class="search-bar-wrapper">
-        <input type="text" placeholder="🔍 Procurar" class="search-input" v-model="searchTerm"/>
+        <input type="text" placeholder="🔍 Procurar" class="search-input" v-model="search"/>
       </div>
     </div>
 
@@ -42,9 +78,13 @@ function verDetalhes(aluno) {
           <div class="nome">
             <div>{{ aluno.nome }}</div>
             <div style="font-size: 14px; color: gray;">{{ aluno.id }}</div>
+            <div v-if="horarioCheck(aluno)" style="color: red; font-size: 13px;">
+              ⚠️ Horário incompleto ou com sobreposições ⚠️
+            </div>
           </div>
           <button class="detalhes-button" @click="verDetalhes(aluno)">Ver detalhes</button>
         </div>
+
       </div>
     </div>
   </div>

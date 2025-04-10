@@ -13,7 +13,7 @@ const alunoId = route.params.id;
 
 onMounted(async () => {
   try {
-    const alunoRes = await axios.get(`http://localhost:3001/alunos?numero=${alunoId}`);
+    const alunoRes = await axios.get(`http://localhost:3001/alunos?id=${alunoId}`);
     aluno.value = alunoRes.data[0];
 
     const ucsRes = await axios.get(`http://localhost:3001/ucs`);
@@ -31,22 +31,35 @@ function editarTurno(ucId, tipo) {
   router.push(`/alunos/${alunoId}/editar-turno/${ucId}/${tipo}`);
 }
 
-
-function getProfessor(ucId, turnoNome) {
-  const uc = getUc(ucId);
-  if (!uc || !uc.turnos) return '—';
-  const turno = uc.turnos.find(t => t.nome === turnoNome);
-  return turno?.professor || '—';
+function formatHora(hora) {
+  return hora.replace(':', 'h');
 }
 
+function getTurnoInfo(ucId, turnoNome) {
+  const uc = getUc(ucId);
+  if (!uc || !uc.turnos) return null;
+  const turno = uc.turnos.find(t => t.nome === turnoNome);
+  if (!turno) return null;
+
+  return {
+    dia: turno.dia,
+    inicio: formatHora(turno.inicio),
+    fim: formatHora(turno.fim)
+  };
+}
 
 function voltar() {
   router.push('/alunos');
 }
+
+function gotoHorarioAluno(aluno){
+  router.push({ name: 'HorarioAluno', params: { id: aluno.id } })
+}
 </script>
 
+
 <template>
-  <div v-if="aluno" class="pagina">
+  <div v-if="aluno" class="box">
     <div class="painel">
       <div class="cabecalho">
         <div>
@@ -55,48 +68,57 @@ function voltar() {
           <p>Estatuto: {{ aluno.estatuto === 'sim' ? 'Sim' : 'Não' }}</p>
           <p>Ano: {{ aluno.ano }}º</p>
         </div>
-        <button class="btn-voltar" @click="voltar">Voltar</button>
+        <button class="voltar-button" @click="voltar">Voltar</button>
       </div>
 
-        <div v-for="inscricao in aluno.inscricoes" :key="inscricao.ucId" class="uc-box">
-          <div class="uc-esquerda">
-            <h3>{{ getUc(inscricao.ucId)?.nome || 'UC Desconhecida' }}</h3>
+      <div style="margin-bottom: 20px;display:flex; justify-content: right;">
+        <button @click="gotoHorarioAluno(aluno.id)" class="horario-button">Ver horário</button>
+      </div>
+
+      <div v-for="inscricao in aluno.inscricoes" :key="inscricao.ucId" class="uc-box">
+        <div class="uc-esquerda">
+          <h3>{{ getUc(inscricao.ucId)?.nome || 'UC Desconhecida' }}</h3>
+        </div>
+
+        <div>
+          <div class="turno-linha">
+            <div style="width: 300px;">
+              <span v-if="getTurnoInfo(inscricao.ucId, inscricao.teorico)">
+                {{ inscricao.teorico }} -
+                {{ getTurnoInfo(inscricao.ucId, inscricao.teorico).dia }}
+                ({{ getTurnoInfo(inscricao.ucId, inscricao.teorico).inicio }} - {{ getTurnoInfo(inscricao.ucId, inscricao.teorico).fim }})
+              </span>
+              <span v-else>Sem alocação em Teórico</span>
+            </div>
+            <button class="btn-editar" @click="editarTurno(inscricao.ucId, 'teorico')">Editar</button>
           </div>
 
-          <div>
-            <div class="turno-linha">
-              <span>{{ inscricao.teorico }} - {{ getProfessor(inscricao.ucId, inscricao.teorico) }}</span>
-              <button class="btn-editar" @click="editarTurno(inscricao.ucId, 'teorico')">Editar</button>
+          <div class="turno-linha">
+            <div style="width: 300px;">
+              <span v-if="getTurnoInfo(inscricao.ucId, inscricao.pratico)">
+                {{ inscricao.pratico }} -
+                {{ getTurnoInfo(inscricao.ucId, inscricao.pratico).dia }}
+                ({{ getTurnoInfo(inscricao.ucId, inscricao.pratico).inicio }} - {{ getTurnoInfo(inscricao.ucId, inscricao.pratico).fim }})
+              </span>
+              <span v-else>Sem alocação em TP</span>
             </div>
-
-            <div class="turno-linha">
-                <span v-if="inscricao.pratico">
-                  {{ inscricao.pratico }} - {{ getProfessor(inscricao.ucId, inscricao.pratico) }}
-                </span>
-                <span v-else>Sem alocação em TP</span>
-                <button class="btn-editar" @click="editarTurno(inscricao.ucId, 'pratico')">Editar</button>
-            </div>
+            <button class="btn-editar" @click="editarTurno(inscricao.ucId, 'pratico')">Editar</button>
           </div>
         </div>
+      </div>
     </div>
   </div>
 </template>
 
-<style scoped>
-.pagina {
-  background-color: #d9d9d9;
-  min-height: 100vh;
-  padding: 40px;
-  display: flex;
-  justify-content: center;
-}
 
+
+<style scoped>
 .painel {
   background: white;
   padding: 24px;
   margin-top: 20px;
   border-radius: 12px;
-  width: 700px;
+  width: 850px;
   box-shadow: 0px 0px 5px rgba(0, 0, 0, 0.2);
 }
 
@@ -104,19 +126,19 @@ function voltar() {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  margin-bottom: 24px;
 }
 
-.btn-voltar {
+.voltar-button {
   background-color: #0B074D;
   color: white;
   padding: 8px 16px;
   border-radius: 8px;
   border: none;
   font-weight: bold;
+  margin-top: 20px
 }
 
-.btn-voltar:hover{
+.voltar-button:hover{
   cursor: pointer;
   background-color: #1a0f7c;
 }
@@ -153,6 +175,19 @@ function voltar() {
 }
 
 .btn-editar:hover {
+  cursor: pointer;
+  background-color: #1a0f7c;
+}
+
+.horario-button {
+  background-color: #0B074D;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 10px;
+}
+
+.horario-button:hover{
   cursor: pointer;
   background-color: #1a0f7c;
 }

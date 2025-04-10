@@ -58,51 +58,59 @@ function verPedido(id) {
 }
 </script>
 
+
 <template>
   <div class="box">
-      <div class="search-bar-box">
-            <div class="search-bar-wrapper">
-          <input type="text" placeholder="🔍 Procurar" class="search-input" v-model="search"/>
-        </div>
+    <div class="search-bar-box">
+      <div class="search-bar-wrapper">
+        <input type="text" placeholder="🔍 Procurar" class="search-input" v-model="search"/>
       </div>
+    </div>
+
     <div class="container">
-    <div class="list">
-      <div v-for="pedido in filteredPedidos" :key="pedido.id" class="card">
-        <div class="pedido-info">
-          <div class="pedido-tipo">
-            {{ pedido.tipo === 'trocaTurno' ? 'Troca de Turno' : 'Troca de Sala' }}
+      <div class="list">
+        <div v-for="pedido in filteredPedidos" :key="pedido.id" class="card">
+          <div class="pedido-info">
+            <div class="pedido-tipo">
+              {{ pedido.tipo === 'trocaTurno' ? 'Troca de Turno' : 'Troca de Sala' }}
+            </div>
+
+            <div class="pedido-desc">
+              Pedido efetuado por:
+              {{
+                pedido.tipo === 'trocaTurno'
+                  ? getAlunoNome(pedido.alunoId)
+                  : getProfessorFromTurno(pedido)
+              }}
+            </div>
+
+            <div class="pedido-extra">
+              {{
+                pedido.tipo === 'trocaTurno'
+                  ? 'Turno a alterar: ' + getTurnoAtual(pedido)
+                  : 'Sala a alterar: ' + pedido.salaAtual
+              }}
+            </div>
           </div>
 
-          <div class="pedido-desc">
-            Pedido efetuado por:
-            {{
-              pedido.tipo === 'trocaTurno'
-                ? getAlunoNome(pedido.alunoId)
-                : getProfessorFromTurno(pedido)
-            }}
-          </div>
+          <div class="pedido-lado">
+            <div class="pedido-uc">UC: {{ getUcNome(pedido.ucId) }}</div>
 
-          <div class="pedido-extra">
-            {{
-              pedido.tipo === 'trocaTurno'
-                ? 'Turno a alterar: ' + getTurnoAtual(pedido)
-                : 'Sala a alterar: ' + pedido.salaAtual
-            }}
+            <div v-if="pedido.estado === 'pendente'">
+              <button class="btn-ver" @click="verPedido(pedido.id)">Ver</button>
+            </div>
+            <div v-else class="estado-tag">
+              {{ pedido.estado === 'aceite' ? 'Aceite' : 'Recusado' }}
+            </div>
           </div>
-        </div>
-
-        <div class="pedido-lado">
-          <div class="pedido-uc">UC: {{ getUcNome(pedido.ucId) }}</div>
-          <button class="btn-ver" @click="verPedido(pedido.id)">Ver</button>
         </div>
       </div>
     </div>
   </div>
-</div>
 </template>
 
-<style scoped>
 
+<style scoped>
 .pedido-info {
   display: flex;
   flex-direction: column;
@@ -139,5 +147,15 @@ function verPedido(id) {
   padding: 6px 16px;
   font-size: 14px;
   cursor: pointer;
+}
+
+.estado-tag {
+  font-weight: bold;
+  color: white;
+  background-color: #0B074D;
+  padding: 6px 16px;
+  border-radius: 12px;
+  font-size: 14px;
+  text-align: center;
 }
 </style>

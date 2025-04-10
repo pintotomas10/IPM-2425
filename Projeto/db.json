@@ -162,7 +162,7 @@
         {
           "ucId": 1,
           "teorico": "T1",
-          "pratico": "TP2"
+          "pratico": "TP1"
         },
         {
           "ucId": 4,
@@ -265,7 +265,7 @@
       "turnoNovo": "T2",
       "tipoTurno": "teorico",
       "descricao": "Quero trocar para o T2",
-      "estado": "pendente"
+      "estado": "aceite"
     }
   ]
 }

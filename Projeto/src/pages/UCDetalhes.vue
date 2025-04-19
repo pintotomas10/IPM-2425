@@ -2,6 +2,7 @@
 import { ref, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import axios from 'axios';
+import { calcularEAtualizarInscritos } from '../utils/calculaInscritos';
 
 const route = useRoute();
 const router = useRouter();
@@ -9,9 +10,17 @@ const router = useRouter();
 const ucsId = route.params.id;
 const ucData = ref(null);
 
+const alunos = ref([]);
+
 onMounted(async () => {
   const response = await axios.get(`http://localhost:3001/ucs/${ucsId}`);
   ucData.value = response.data;
+
+  const alunosRes = await axios.get('http://localhost:3001/alunos');
+  alunos.value = alunosRes.data;
+
+  // Chama a função para calcular os inscritos
+  await calcularEAtualizarInscritos(alunos.value, [ucData.value]);
 });
 
 function voltar() {
@@ -45,7 +54,7 @@ function verHorario() {
             </div>
           </div>
           <div class="turno-extra">
-            <p>Inscritos: {{ turno.inscritos }}</p>
+            <p>Inscritos: {{ turno.alunosInscritos || 0 }}</p>
             <p>Capacidade: {{ turno.capacidade }}</p>
           </div>
         </div>

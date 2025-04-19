@@ -26,7 +26,10 @@ onMounted(async () => {
 })
 
 function voltar() {
-  router.push('/alunos')
+  router.push({ 
+    name: 'AlunosDetalhes', 
+    params: { id: route.params.id } 
+  })
 }
 
 function getTurnosAluno() {

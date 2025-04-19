@@ -26,7 +26,7 @@
           "inicio": "08:00",
           "fim": "10:00",
           "capacidade": 100,
-          "alunosInscritos": 0
+          "alunosInscritos": 2
         },
         {
           "nome": "T2",
@@ -36,7 +36,7 @@
           "inicio": "10:00",
           "fim": "12:00",
           "capacidade": 30,
-          "alunosInscritos": 0
+          "alunosInscritos": 1
         },
         {
           "nome": "TP1",
@@ -56,7 +56,7 @@
           "inicio": "14:00",
           "fim": "16:00",
           "capacidade": 25,
-          "alunosInscritos": 0
+          "alunosInscritos": 3
         }
       ]
     },
@@ -98,7 +98,7 @@
           "inicio": "08:00",
           "fim": "10:00",
           "capacidade": 100,
-          "alunosInscritos": 0
+          "alunosInscritos": 3
         },
         {
           "nome": "TP1",
@@ -108,7 +108,7 @@
           "inicio": "14:00",
           "fim": "16:00",
           "capacidade": 20,
-          "alunosInscritos": 0
+          "alunosInscritos": 3
         }
       ]
     },
@@ -124,7 +124,7 @@
           "inicio": "14:00",
           "fim": "16:00",
           "capacidade": 100,
-          "alunosInscritos": 0
+          "alunosInscritos": 3
         },
         {
           "nome": "TP1",
@@ -134,13 +134,9 @@
           "inicio": "10:00",
           "fim": "12:00",
           "capacidade": 15,
-          "alunosInscritos": 0
+          "alunosInscritos": 3
         }
       ]
-    },
-    {
-      "id": "2",
-      "nome": "Programação Orientada a Objetos"
     },
     {
       "id": "3",
@@ -162,7 +158,7 @@
         {
           "ucId": 1,
           "teorico": "T1",
-          "pratico": "TP1"
+          "pratico": "TP2"
         },
         {
           "ucId": 4,

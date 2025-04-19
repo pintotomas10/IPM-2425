@@ -34,28 +34,30 @@ function verHorario() {
 </script>
 
 <template>
-  <div v-if="ucData" class="detalhes-container">
-    <div class="name-buttons">
-      <h2>{{ ucData.nome }}</h2>
-      <div class="top-buttons">
-        <button class="btn" @click="verHorario">Ver horário</button>
-        <button class="btn" @click="voltar">Voltar</button>
+  <div class="box">
+    <div v-if="ucData" class="detalhes-container">
+      <div class="name-buttons">
+        <h1>{{ ucData.nome }}</h1>
+        <div class="top-buttons">
+          <button class="btn" @click="verHorario">Ver horário</button>
+          <button class="btn" @click="voltar">Voltar</button>
+        </div>
       </div>
-    </div>
 
-    <div class="container">
-      <div class="list">
-        <div v-for="turno in ucData.turnos" :key="turno.id" class="card">
-          <div class="turno-info">
-            <div class="turno-nome">{{ turno.nome }}</div>
-            <div class="turno-detalhes">
-              <p>Prof: {{ turno.professor }}</p>
-              <p>Sala: {{ turno.sala }}</p>
+      <div class="container">
+        <div class="list">
+          <div v-for="turno in ucData.turnos" :key="turno.id" class="card">
+            <div class="turno-info">
+              <div class="turno-nome">{{ turno.nome }}</div>
+              <div class="turno-detalhes">
+                <p>Prof: {{ turno.professor }}</p>
+                <p>Sala: {{ turno.sala }}</p>
+              </div>
             </div>
-          </div>
-          <div class="turno-extra">
-            <p>Inscritos: {{ turno.alunosInscritos || 0 }}</p>
-            <p>Capacidade: {{ turno.capacidade }}</p>
+            <div class="turno-extra">
+              <p>Inscritos: {{ turno.alunosInscritos || 0 }}</p>
+              <p>Capacidade: {{ turno.capacidade }}</p>
+            </div>
           </div>
         </div>
       </div>
@@ -68,13 +70,14 @@ function verHorario() {
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin-top: 60px;
+  margin-top: 20px;
   padding: 20px;
   background: #d9d9d9;
+  width: 100%;
 }
 
 .name-buttons {
-  width: 670px;
+  width: 100%;
   display: flex;
   justify-content: space-between;
   align-items: center;

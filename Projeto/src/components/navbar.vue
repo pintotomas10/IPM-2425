@@ -29,11 +29,11 @@ function gotoLogin(){
   <body>
   <header class="header">
     <div class="left-section">
-      <div class="logo-box">
-        <img class="logo" src="../../public/icons/logo.svg">
+      <div class="logo-box" @click="gotoUC">
+        <img class="logo" src="/icons/logo.svg">
       </div>
       <div class = notification-box>
-        <img class="notification-logo" src="../../public/icons/notification.svg">
+        <img class="notification-logo" src="/icons/notification.svg">
       </div>
     </div>
     <div class="right-section">
@@ -44,7 +44,7 @@ function gotoLogin(){
       <div class ="divisor">
         <hr />
         <div @click="gotoLogin" class ="leave-box">
-          <img class="leave-icon" src="../../public/icons/leave.svg">
+          <img class="leave-icon" src="/icons/leave.svg">
         </div>
       </div>
     </div>

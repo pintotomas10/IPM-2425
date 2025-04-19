@@ -8,6 +8,10 @@ const ucs = ref([]);
 const search = ref('');
 const router = useRouter();
 
+
+const filtroAno = ref('');
+const filtroSobreposicoesOuIncompleto = ref(false);
+
 onMounted(async () => {
   const [alunosRes, ucsRes] = await Promise.all([
     axios.get('http://localhost:3001/alunos'),
@@ -18,10 +22,24 @@ onMounted(async () => {
 });
 
 const filteredAlunos = computed(() => {
-  return alunos.value.filter((aluno) =>
+  return alunos.value.filter((aluno) => {
+    const matchSearch = 
     aluno.nome.toLowerCase().includes(search.value.toLowerCase()) ||
-    aluno.id.toLowerCase().includes(search.value.toLowerCase())
-  );
+    aluno.id.toLowerCase().includes(search.value.toLowerCase());
+
+    if(!matchSearch) return false;
+
+    
+    if (filtroAno.value && aluno.ano !== parseInt(filtroAno.value)) {
+      return false;
+    }
+
+    if(filtroSobreposicoesOuIncompleto.value && !horarioCheck(aluno)){
+      return false;
+    }
+
+    return true;
+  });
 });
 
 function verDetalhes(aluno) {
@@ -64,9 +82,21 @@ function horarioCheck(aluno) {
 <template>
   <div class="box">
     <div class="search-bar-box">
-      <div style="margin-left: 20px;">
-        <button class="publicar-horario">Publicar Horários</button>
-      </div>
+      <button class="publicar-horario">Publicar Horários</button>
+      <select v-model="filtroAno" class="filter-select">
+        <option value="">Todos os anos</option>
+        <option value="1">1º ano</option>
+        <option value="2">2º ano</option>
+        <option value="3">3º ano</option>
+        <option value="4">4º ano</option>
+        <option value="5">5º ano</option>
+      </select>
+        
+      <label class="filter-checkbox">
+        <input type="checkbox" v-model="filtroSobreposicoesOuIncompleto">
+        Sobreposições
+      </label>
+
       <div class="search-bar-wrapper">
         <input type="text" placeholder="🔍 Procurar" class="search-input" v-model="search"/>
       </div>
@@ -92,15 +122,6 @@ function horarioCheck(aluno) {
 
 <style scoped>
 
-.search-bar-box {
-  width: 670px;
-  display: flex;
-  justify-content: space-between;
-  margin-top: 20px;
-  border-bottom: 1px solid black;
-}
-
-
 .publicar-horario{
   background-color: #0B074D;
   color: white;
@@ -109,10 +130,36 @@ function horarioCheck(aluno) {
   padding: 10px 20px;
   font-weight: normal;
   font-size: 16px;
+  align-self: center; 
 }
 
-.publicar-horario:hover{
+.publicar-horario:hover, .filter-select:hover, .filter-checkbox:hover{
   cursor: pointer;
   background-color: #1a0f7c;
 }
+
+/* Dropdown */
+.filter-select {
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: none;
+  background-color: #0c004c;
+  color: white;
+  font-size: 16px;
+  font-weight: normal;
+  height: 38px;
+}
+
+.filter-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background-color: #0c004c;
+  color: white;
+  padding: 10px 14px;
+  border-radius: 10px;
+  cursor: pointer;
+  height: 38px;
+}
+
 </style>

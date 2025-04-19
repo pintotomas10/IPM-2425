@@ -95,21 +95,6 @@ const filteredSalas = computed(() => {
   
 
 <style scoped>
-.container {
-  width: 750px;
-}
-
-.search-bar-box {
-  width: 670px;
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 20px;
-  border-bottom: 1px solid black;
-}
-
-.card {
-  width: 700px;
-}
 
 .estado {
   width: 105px;

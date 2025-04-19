@@ -1,12 +1,18 @@
+
+
 .box {
-    display:flex;
+
+    display: flex;
     flex-direction: column;
     margin-top: 60px;
     align-items: center;
+    width: 70%;
+    margin-left: auto;
+    margin-right: auto;
   }
   
   .container {
-    width: 670px;
+    width: 100%;
     background-color: #d9d9d9;
     display: flex;
     flex-direction: column;
@@ -18,17 +24,20 @@
   }
   
   .search-bar-box {
-    width: 670px;
+    width: 100%;
     display: flex;
-    justify-content: flex-end;
+    justify-content: space-between;
     margin-top: 20px;
     border-bottom: 1px solid black;
+    align-items: center;
+    gap: 20px;
   }
   
   .search-bar-wrapper {
     width: 250px;
     margin-bottom: 10px;
     margin-right:20px;
+    margin-left: auto;
   }
   
   .search-input {
@@ -50,7 +59,7 @@
   }
   
   .card {
-    width: 630px;
+    width: 100%;
     background-color: white;
     border-radius: 12px;
     padding: 16px 24px;
@@ -80,3 +89,39 @@
     cursor: pointer;
     background-color: #1a0f7c;
   }
+
+  @media screen and (max-width: 1300px) {
+    .box {
+      width: 80%;
+    }
+  }
+  
+  @media screen and (max-width: 1000px) {
+    .box {
+      width: 90%;
+    }
+    .search-bar-box {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+    }
+    .search-bar-wrapper {
+      margin-right: 0;
+    }
+  }
+  
+  @media screen and (max-width: 600px) and (min-width: 400px) {
+    .box {
+      width: 95%;
+    }
+    .search-bar-box {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+    }
+    .search-bar-wrapper {
+      margin-right: 0;
+      width: 100%;
+    }
+  }
+  

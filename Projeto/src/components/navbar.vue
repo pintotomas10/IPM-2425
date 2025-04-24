@@ -1,27 +1,38 @@
 <script setup>
 import { useRoute, useRouter } from 'vue-router';
+import { ref } from 'vue';
 
 const route = useRoute();
 const router = useRouter();
+const isMenuOpen = ref(false);
+
+function toggleMenu() {
+  isMenuOpen.value = !isMenuOpen.value;
+}
 
 function gotoUC() {
   router.push('/uc');
+  isMenuOpen.value = false;
 }
 
 function gotoAlunos() {
   router.push('/alunos');
+  isMenuOpen.value = false;
 }
 
 function gotoSalas(){
-  router.push('/salas')
+  router.push('/salas');
+  isMenuOpen.value = false;
 }
 
 function gotoPedidos(){
-  router.push('/pedidos')
+  router.push('/pedidos');
+  isMenuOpen.value = false;
 }
 
 function gotoLogin(){
-  router.push('/login')
+  router.push('/login');
+  isMenuOpen.value = false;
 }
 </script>
 
@@ -48,8 +59,25 @@ function gotoLogin(){
         </div>
       </div>
     </div>
-    </header>
-    </body>
+
+    <div class="small-screen-section">
+      <div @click="gotoLogin" class="leave-box small-screen-leave">
+        <img class="leave-icon" src="/icons/leave.svg">
+      </div>
+      <div class="hamburger-menu-icon" @click="toggleMenu">
+        <img class="menu-icon" src="/icons/menu.svg">
+      </div>
+    </div>
+    
+    
+  </header>
+  <div class="dropdown-menu" :class="{ 'is-open': isMenuOpen }">
+    <button @click="gotoUC" :class="{ active: route.path.startsWith('/uc') }">UC</button>
+    <button @click="gotoAlunos" :class="{ active: route.path.startsWith('/alunos')}">Alunos</button>
+    <button @click="gotoSalas" :class="{ active: route.path.startsWith('/salas') }">Salas</button>
+    <button @click="gotoPedidos" :class="{ active: route.path.startsWith('/pedidos') }">Pedidos</button>
+  </div>
+</body>
   </template>
   
   <script>
@@ -57,141 +85,183 @@ function gotoLogin(){
   
   
   <style scoped>
-    .header {
-    height: 55px;
-  
-    display: flex;
-    flex-direction: row;
-    justify-content: space-between;
-  
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    z-index: 100;
-  
-    background-color: white;
-    border-bottom-width: 1px;
-    border-bottom-style: solid;
-    border-bottom-color: rgb(228, 228, 228);
-  }
-  
-  .left-section {
-    display: flex;
-    align-items: center;
-  }
-  
-  .notification-box {
-    background-color: #d9d9d9;
-    padding: 5px;
-    border-radius: 10px;
-  }
+.header {
+  height: 55px;
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  background-color: white;
+  border-bottom-width: 1px;
+  border-bottom-style: solid;
+  border-bottom-color: rgb(228, 228, 228);
+}
 
-  .logo-box {
-    background-color: #d9d9d9;
-    margin-left: 24px;
-    margin-right: 10px;
-    padding: 3px;
-    border-radius: 10px;
-  }
+.left-section {
+  display: flex;
+  align-items: center;
+}
 
-  .logo {
-    height: 24px;
-    
-  }
-  
-  .notification-logo {
-    height: 20px;
-  }
-  
-  .search-bar {
-    flex: 1;
-    height: 36px;
-    padding-left: 10px;
-    font-size: 16px;
-    border: 1px solid rgb(192, 192, 192);
-    border-radius: 2px;
-    box-shadow: inset 1px 2px 3px rgba(0, 0, 0, 0.05);
-    width: 0;
-  }
-  
-  .search-bar::placeholder {
-    font-size: 16px;
-  }
-  
-  .search-button {
-    height: 40px;
-    width: 66px;
-    background-color: rgb(240, 240, 240);
-    border-width: 1px;
-    border-style: solid;
-    border-color: rgb(192, 192, 192);
-    margin-left: -1px;
-    margin-right: 10px;
-  }
-  
-  .right-section {
-    width: 550px;
-    margin-right: 20px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-shrink: 0;
-  }
-  
-  .leave-icon {
-    height: 22px;
-    background-color: #d9d9d9;
-    padding-left: 3px;
-    margin-top: 1px;
-  }
+.notification-box {
+  background-color: #d9d9d9;
+  padding: 5px;
+  border-radius: 10px;
+}
 
-  .leave-box{
-    padding: 5px;
-    background-color: #d9d9d9;
-    height:35px;
-    border-radius:10px;
-  }
+.logo-box {
+  background-color: #d9d9d9;
+  margin-left: 24px;
+  margin-right: 10px;
+  padding: 3px;
+  border-radius: 10px;
+}
 
-  .leave-box:hover{  
-    cursor: pointer;
-  }
+.logo {
+  height: 24px;
+}
 
-  hr {
+.notification-logo {
+  height: 20px;
+}
+
+.right-section {
+  width: 550px;
+  margin-right: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.leave-icon {
+  height: 22px;
+  background-color: #d9d9d9;
+  padding-left: 3px;
+  margin-top: 1px;
+}
+
+.leave-box {
+  padding: 5px;
+  background-color: #d9d9d9;
+  height:35px;
+  border-radius:10px;
+}
+
+.leave-box:hover {
+  cursor: pointer;
+}
+
+hr {
   margin-top:20px;
   margin-right:10px;
   border:none;
   height: 35px;
   width: 2px;
   border-left: 1px solid black;
-  }
+}
 
-  .divisor {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-shrink: 0;
-  }
+.divisor {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
 
-  .right-section button{
-    width: 90px;
-    height: 30px;
-    background-color: #d9d9d9;
-    border-color: black;
-    border-style:solid;
-    border-radius: 10px;
-    font-weight: bold;
-    font-size: 20px;
-  }
+.right-section button {
+  width: 90px;
+  height: 30px;
+  background-color: #d9d9d9;
+  border-color: black;
+  border-style: solid;
+  border-radius: 10px;
+  font-weight: bold;
+  font-size: 20px;
+}
 
-  .right-section button:hover{
-    background-color: #9b9898;
-    cursor:pointer;
-  }
+.right-section button:hover {
+  background-color: #9b9898;
+  cursor: pointer;
+}
 
-  .active {
+.active {
   background-color: #0B074D !important;
   color: white;
   box-shadow: 3px 4px 8px rgba(0, 0, 0, 0.6);
 }
-  </style>
+
+.small-screen-section {
+  display: none;
+  align-items: center;
+  margin-right: 20px;
+}
+
+.small-screen-leave {
+  margin-right: 10px;
+}
+
+.hamburger-menu-icon {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.menu-icon {
+  height: 35px;
+  background-color: #d9d9d9;
+  padding: 5px;
+  border-radius: 10px;
+}
+
+.dropdown-menu {
+  display: none;
+  position: fixed;
+  top: 55px;
+  left: 0;
+  right: 0;
+  background-color: white;
+  flex-direction: column;
+  padding: 20px;
+  border-bottom: 1px solid #e4e4e4;
+  z-index: 99;
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+  max-height: 0;
+  overflow: hidden;
+}
+
+.dropdown-menu.is-open {
+  max-height: 300px;
+  display: flex;
+}
+
+.dropdown-menu button {
+  width: 100%;
+  height: 40px;
+  margin-bottom: 10px;
+  background-color: #d9d9d9;
+  border-color: black;
+  border-style: solid;
+  border-radius: 10px;
+  font-weight: bold;
+  font-size: 20px;
+}
+
+.dropdown-menu button:hover {
+  background-color: #9b9898;
+  cursor: pointer;
+}
+
+@media screen and (max-width: 700px) {
+  .right-section {
+    display: none;
+  }
+  
+  .small-screen-section {
+    display: flex;
+  }
+}
+
+</style>

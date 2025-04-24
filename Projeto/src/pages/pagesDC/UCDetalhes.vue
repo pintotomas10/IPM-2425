@@ -2,7 +2,7 @@
 import { ref, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import axios from 'axios';
-import { calcularEAtualizarInscritos } from '../utils/calculaInscritos';
+import { calcularEAtualizarInscritos } from '../../utils/calculaInscritos';
 
 const route = useRoute();
 const router = useRouter();
@@ -28,7 +28,7 @@ function voltar() {
 }
 
 function verHorario() {
-  router.push({ name: 'Horario', params: { id: ucsId } });
+  router.push({ name: 'HorarioUC', params: { id: ucsId } });
 }
 
 </script>

@@ -29,7 +29,7 @@ const login = () => {
         if (user.funcao === 'admin' || user.role === 'admin') {
           router.push({ name: 'UC' });
         } else if (user.funcao === 'aluno' || user.role === 'aluno') {
-          router.push({ name: 'Alunos' });
+          router.push({ name: 'Horario' });
         } else {
           loginError.value = true;
         }
@@ -49,7 +49,7 @@ const login = () => {
     <body>
         <div class="icon-header">
             <div class = "icon-box">
-                <img class="logo-icon" src="/public/icons/logo.svg">
+                <img class="logo-icon" src="/icons/logo.svg">
             </div>
         </div>
         <div class="container-login">
@@ -66,8 +66,12 @@ const login = () => {
               <input v-model="password" type="password" placeholder="Password" />
             </div>
               <button @click="login" class="login-button">LOGIN</button>
+              <div v-if="loginError" class="login-error">
+                <span><strong>Erro:</strong> Credenciais inválidas</span>
+                <button class="close-btn" @click="loginError = false">&times;</button>
+              </div>
             </div>
-            <div class="login-error" v-if="loginError">Login inválido</div>
+
         </div>
     </body> 
 </template>
@@ -188,7 +192,27 @@ hr {
 }
 
 .login-error {
-    color: red;
-    display: none;
+  position: relative;
+  background-color: #fdecea;
+  color: #b71c1c;
+  border: 1px solid #f5c6cb;
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  margin-top: 1rem;
+  text-align: left;
+  font-size: 0.95rem;
 }
+
+.close-btn {
+  position: absolute;
+  top: 6px;
+  right: 10px;
+  background: none;
+  border: none;
+  font-size: 1.2rem;
+  font-weight: bold;
+  color: #b71c1c;
+  cursor: pointer;
+}
+
 </style>

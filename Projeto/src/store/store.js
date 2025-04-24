@@ -6,7 +6,8 @@ export const useLoginStore = defineStore('loginStore', {
         return {
             user_id: "",
             user_name: "",
-            user_password: ""
+            user_password: "",
+            user_funcao: ""
         }
     },
 
@@ -15,10 +16,11 @@ export const useLoginStore = defineStore('loginStore', {
     },
 
     actions: {
-        login(user_id, user_name, user_password) {
+        login(user_id, user_name, user_password, user_funcao) {
             this.user_id = user_id
             this.user_name = user_name
             this.user_password = user_password
+            this.user_funcao = user_funcao
         },
 
         logout() {
@@ -26,6 +28,7 @@ export const useLoginStore = defineStore('loginStore', {
                 user_id: "",
                 user_name: "",
                 user_password: "",
+                user_funcao: ""
             })
         }
     }

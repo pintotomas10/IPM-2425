@@ -158,7 +158,7 @@
         {
           "ucId": 1,
           "teorico": "T1",
-          "pratico": "TP2"
+          "pratico": "TP1"
         },
         {
           "ucId": 4,
@@ -263,5 +263,8 @@
       "descricao": "Quero trocar para o T2",
       "estado": "aceite"
     }
-  ]
+  ],
+  "config": {
+    "horariosPublicados": true
+  }
 }

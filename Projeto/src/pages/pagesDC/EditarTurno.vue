@@ -118,20 +118,24 @@ function getTurnosDisponiveis() {
   </div>
 
   <!-- POPUPS -->
-  <div v-if="showSuccess" class="popup">
-    <p style="font-weight: bold;">Turno editado com sucesso</p>
-    <div>
-      <button class="fechar-button" style ="display: flex; margin:auto" @click="router.push(`/alunos/${alunoId}`)">Fechar</button>
+  <div v-if="showSuccess" class="popup-overlay">
+    <div class="popup">
+      <p style="font-weight: bold;">Turno editado com sucesso</p>
+      <div>
+        <button class="fechar-button" style ="display: flex; margin:auto" @click="router.push(`/alunos/${alunoId}`)">Fechar</button>
+      </div>
     </div>
   </div>
-  <div v-if="showCancelConfirm" class="popup">
-    <div>
-      <p style="font-size: 18px;font-weight: bold; width: 77%; margin: auto">Confirmar ação</p>
-      <p class="text">A alteração será perdida</p>
-    </div>
-    <div class="popup-buttons">
-      <button class="cancelar-popup" @click="showCancelConfirm = false">Cancelar</button>
-      <button class="confirmar-popup" @click="confirmarCancelamento">Confirmar</button>
+  <div v-if="showCancelConfirm" class="popup-overlay">
+    <div class="popup">
+      <div>
+        <p style="font-size: 18px;font-weight: bold; width: 77%; margin: auto">Confirmar ação</p>
+        <p class="text">A alteração será perdida</p>
+      </div>
+      <div class="popup-buttons">
+        <button class="cancelar-popup" @click="showCancelConfirm = false">Cancelar</button>
+        <button class="confirmar-popup" @click="confirmarCancelamento">Confirmar</button>
+      </div>
     </div>
   </div>
 </div>
@@ -232,6 +236,20 @@ function getTurnosDisponiveis() {
   background-color: #0B074D;
   color: white;
 }
+
+.popup-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  pointer-events: auto;
+}
+
 
 .popup-buttons{
   display: flex;

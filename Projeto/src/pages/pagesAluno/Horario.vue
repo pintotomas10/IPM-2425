@@ -11,6 +11,8 @@ const loginStore = useLoginStore()
 const aluno = ref(null)
 const ucs = ref([])
 
+const horariosPublicados = ref(false)
+
 const dias = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday']
 const horas = [
   '08:00', '09:00', '10:00', '11:00',
@@ -19,32 +21,27 @@ const horas = [
 ]
 
 onMounted(async () => {
-    console.log('Mounted! user_id:', loginStore.user_id)
 
   if(!loginStore.user_id){
     router.push({ component: Login })
     return
   }
 
-  const [alunoRes, ucsRes] = await Promise.all([
+  const [alunoRes, ucsRes, configRes] = await Promise.all([
     axios.get(`http://localhost:3001/alunos?id=${loginStore.user_id}`),
-    axios.get('http://localhost:3001/ucs')
+    axios.get('http://localhost:3001/ucs'),
+    axios.get('http://localhost:3001/config')
   ])
-
-  console.log('Aluno response:', alunoRes.data)
-  console.log('UCs response:', ucsRes.data)
   
   aluno.value = alunoRes.data[0]
   ucs.value = ucsRes.data
+  horariosPublicados.value = configRes.data.horariosPublicados
 
 })
 
 
 function getTurnosAluno() {
   if (!aluno.value || !ucs.value.length) return []
-
-  console.log('Aluno inscricoes:', aluno.value.inscricoes)
-  console.log('UCs:', ucs.value)
 
   const turnos = []
 
@@ -113,35 +110,42 @@ function calcTurnoStyle(turno) {
 
 <template>
     <div v-if="aluno" class="timetable-container">
-      <div class="header">
-        <h1>Horário de {{ aluno.nome }}</h1>
-      </div>
-  
-      <div class="timetable-wrapper">
-        <div class="grid">
-          <div class="header-cell"></div>
-          <div v-for="dia in dias" :key="dia" class="day-header">{{ dia }}</div>
-  
-          <template v-for="hora in horas" :key="hora">
-            <div class="hour-label">{{ hora }}</div>
-            <div v-for="dia in dias" :key="dia + hora" class="cell"></div>
-          </template>
+        <div v-if="!horariosPublicados" class="msg">
+            Os horários ainda não foram publicados.
+            <br>
+            Por favor volte mais tarde.
         </div>
-  
-        <div class="turno-overlay">
-          <div
-            v-for="turno in getTurnosAluno()"
-            :key="`${turno.ucNome}-${turno.nome}`"
-            class="turno"
-            :class="{ overlap: turno.overlap }"
-            :style="calcTurnoStyle(turno)"
-            :title="turno.overlap ? 'Conflito de horário!' : ''"
-          >
-            <strong>{{ turno.ucNome }} - {{ turno.nome }}</strong><br />
-            {{ turno.sala }}
-          </div>
+        <div v-if="horariosPublicados">
+            <div class="header">
+              <h1>Horário de {{ aluno.nome }}</h1>
+            </div>
+        
+            <div class="timetable-wrapper">
+              <div class="grid">
+                <div class="header-cell"></div>
+                <div v-for="dia in dias" :key="dia" class="day-header">{{ dia }}</div>
+        
+                <template v-for="hora in horas" :key="hora">
+                  <div class="hour-label">{{ hora }}</div>
+                  <div v-for="dia in dias" :key="dia + hora" class="cell"></div>
+                </template>
+              </div>
+        
+              <div class="turno-overlay">
+                <div
+                  v-for="turno in getTurnosAluno()"
+                  :key="`${turno.ucNome}-${turno.nome}`"
+                  class="turno"
+                  :class="{ overlap: turno.overlap }"
+                  :style="calcTurnoStyle(turno)"
+                  :title="turno.overlap ? 'Conflito de horário!' : ''"
+                >
+                  <strong>{{ turno.ucNome }} - {{ turno.nome }}</strong><br />
+                  {{ turno.sala }}
+                </div>
+              </div>
+            </div>
         </div>
-      </div>
     </div>
   </template>
   
@@ -223,6 +227,13 @@ function calcTurnoStyle(turno) {
   
   .turno.overlap {
     background-color: red !important;
+  }
+
+  .msg{
+    margin-top: 20px;
+    color: #1d1d1d;
+    font-weight: bold;
+    font-size: 20px;
   }
   </style>
   

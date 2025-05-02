@@ -16,6 +16,7 @@ const alunos = ref([]);
 const aluno = ref(null)
 
 const mostrarTurnosInscrito = ref(false);
+const horariosPublicados = ref(false)
 
 onMounted(async () => {
   const response = await axios.get(`http://localhost:3001/ucs/${ucsId}`);
@@ -25,6 +26,9 @@ onMounted(async () => {
   alunos.value = alunosRes.data;
     
   aluno.value = alunos.value.find(a => a.id === loginStore.user_id);
+
+  const configRes = await axios.get('http://localhost:3001/config');
+  horariosPublicados.value = configRes.data.horariosPublicados;
     
   await calcularEAtualizarInscritos(alunos.value, [ucData.value]);
 });
@@ -79,7 +83,7 @@ function verHorario() {
       <div class="name-buttons">
         <h1>{{ ucData.nome }}</h1>
         <div class="top-buttons">
-          <div class="filter-option">
+          <div v-if="horariosPublicados" class="filter-option">
             <label class="filter-checkbox">
               <input type="checkbox" v-model="mostrarTurnosInscrito"> Meus turnos
             </label>
@@ -94,7 +98,7 @@ function verHorario() {
           <div v-for="turno in turnosFiltro" :key="turno.nome" class="card">
             <div class="turno-info">
               <div class="turno-nome">{{ turno.nome }}
-                <span v-if="alunoEstaInscrito(turno.nome)" class="inscrito-badge">Inscrito</span>
+                <span v-if="alunoEstaInscrito(turno.nome) && horariosPublicados" class="inscrito-badge">Inscrito</span>
               </div>
               <div class="turno-detalhes">
                 <p>Prof: {{ turno.professor }}</p>
@@ -102,7 +106,7 @@ function verHorario() {
               </div>
             </div>
             <div class="turno-extra">
-              <p>Inscritos: {{ turno.alunosInscritos || 0 }}</p>
+              <p v-if="horariosPublicados">Inscritos: {{ turno.alunosInscritos || 0 }}</p>
               <p>Capacidade: {{ turno.capacidade }}</p>
             </div>
           </div>

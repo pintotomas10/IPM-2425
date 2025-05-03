@@ -2,29 +2,35 @@
   <div class="pedido-detalhes">
     <div class="pedido-box">
       <h2 class="titulo">Tipo: Troca de Turno</h2>
-      
-      <div class="campo">
-        <label>UC:</label>
-        <span class="valor">{{ ucSelecionada?.nome || '—' }}</span>
-      </div>
 
       <div class="campo">
-        <label>Turno Atual:</label>
-        <span class="valor">{{ turnoAtualSelecionado }}</span>
-      </div>
-
-      <div class="campo">
-        <label>Turno pretendido:</label>
-        <select v-model="pedido.turnoNovo" class="select">
+        <span>UC:</span>
+        <select v-model.number="pedido.ucId" class="select">
           <option disabled value="">Seleciona</option>
-          <option v-for="t in turnosUc" :key="t.nome" :value="t.nome">
-            {{ t.nome }}
+          <option v-for="uc in ucsInscritas" :key="uc.id" :value="Number(uc.id)">
+            {{ uc.nome }}
           </option>
         </select>
       </div>
 
+      <div class="campo">
+        <span>Turno Atual:</span>
+        <select v-model="pedido.turnoAtual" class="select">
+          <option disabled value="">Seleciona</option>
+          <option v-for="t in turnosDaUc" :key="t.nome" :value="t.nome">{{ t.nome }}</option>
+        </select>
+      </div>
+
+      <div class="campo">
+        <span>Turno Pretendido:</span>
+        <select v-model="pedido.turnoNovo" class="select">
+          <option disabled value="">Seleciona</option>
+          <option v-for="t in turnosFiltrados" :key="t.nome" :value="t.nome">{{ t.nome }}</option>
+        </select>
+      </div>
+
       <div class="campo vertical">
-        <label>Descrição:</label>
+        <span>Descrição:</span>
         <textarea v-model="pedido.descricao" class="textarea" placeholder="Escreve aqui a justificação"></textarea>
       </div>
 
@@ -35,7 +41,6 @@
     </div>
   </div>
 
-    
   <div v-if="mostrarPopupSucesso" class="popup">
     <div class="popup-content">
       <p><strong>Pedido submetido com sucesso</strong></p>
@@ -43,7 +48,6 @@
     </div>
   </div>
 
-  
   <div v-if="mostrarPopupConfirmacao" class="popup">
     <div class="popup-content">
       <p><strong>Confirmar ação</strong><br>O pedido será eliminado</p>
@@ -55,16 +59,15 @@
   </div>
 
   <div v-if="mostrarPopupErro" class="popup">
-  <div class="popup-content">
-    <p><strong>{{ mensagemErro }}</strong></p>
-    <button @click="mostrarPopupErro = false" class="confirmar">Fechar</button>
+    <div class="popup-content">
+      <p><strong>{{ mensagemErro }}</strong></p>
+      <button @click="mostrarPopupErro = false" class="confirmar">Fechar</button>
+    </div>
   </div>
-</div>
-
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import axios from 'axios'
 import { useLoginStore } from '../../store/store.js'
@@ -74,30 +77,21 @@ const loginStore = useLoginStore()
 
 const pedido = ref({
   ucId: '',
+  turnoAtual: '',
   turnoNovo: '',
   descricao: '',
   estado: 'pendente',
   tipo: 'trocaTurno',
-  tipoTurno: 'teorico'
+  tipoTurno: ''
 })
 
 const aluno = ref(null)
-const ucSelecionada = ref(null)
+const ucs = ref([])
 const pedidos = ref([])
 const mostrarPopupSucesso = ref(false)
 const mostrarPopupConfirmacao = ref(false)
 const mostrarPopupErro = ref(false)
 const mensagemErro = ref('')
-
-const turnoAtualSelecionado = computed(() => {
-  const inscricao = aluno.value?.inscricoes?.find(i => i.ucId == pedido.value.ucId)
-  return pedido.value.tipoTurno === 'teorico' ? inscricao?.teorico : inscricao?.pratico || '—'
-})
-
-const turnosUc = computed(() => {
-  const tipo = pedido.value.tipoTurno === 'teorico' ? 'T' : 'TP'
-  return ucSelecionada.value?.turnos?.filter(t => t.nome.startsWith(tipo)) || []
-})
 
 onMounted(async () => {
   const [resAluno, resUcs, resPedidos] = await Promise.all([
@@ -107,12 +101,38 @@ onMounted(async () => {
   ])
 
   aluno.value = resAluno.data
+  ucs.value = resUcs.data
   pedidos.value = resPedidos.data
+})
 
-  const inscricoes = aluno.value.inscricoes
-  const primeiraInscricao = inscricoes[0]
-  pedido.value.ucId = primeiraInscricao.ucId
-  ucSelecionada.value = resUcs.data.find(uc => uc.id == pedido.value.ucId)
+watch(() => pedido.value.ucId, () => {
+  pedido.value.turnoAtual = ''
+  pedido.value.turnoNovo = ''
+})
+
+const ucsInscritas = computed(() => {
+  if (!aluno.value || !aluno.value.inscricoes) return []
+  return aluno.value.inscricoes
+    .map(ins => ucs.value.find(uc => Number(uc.id) === ins.ucId))
+    .filter(Boolean)
+})
+
+const turnosDaUc = computed(() => {
+  const uc = ucs.value.find(uc => Number(uc.id) === Number(pedido.value.ucId))
+  return uc?.turnos || []
+})
+
+const turnosFiltrados = computed(() => {
+  if (!pedido.value.turnoAtual) return []
+
+  const tipoAtual = pedido.value.turnoAtual.startsWith('TP') ? 'TP' : 
+                    pedido.value.turnoAtual.startsWith('T') ? 'T' : ''
+
+  return turnosDaUc.value.filter(t => {
+    const tipoTurno = t.nome.startsWith('TP') ? 'TP' :
+                      t.nome.startsWith('T') ? 'T' : ''
+    return tipoTurno === tipoAtual && t.nome !== pedido.value.turnoAtual
+  })
 })
 
 function cancelar() {
@@ -135,17 +155,22 @@ function fecharPopupSucesso() {
 }
 
 async function submeter() {
-  if (!pedido.value.turnoNovo) {
-    mensagemErro.value = 'Por favor, seleciona um turno pretendido antes de submeter.'
+  if (!pedido.value.ucId || !pedido.value.turnoAtual || !pedido.value.turnoNovo || !pedido.value.descricao.trim()) {
+    mensagemErro.value = 'Por favor, preenche todos os campos obrigatórios.'
     mostrarPopupErro.value = true
     return
   }
 
-  if (!pedido.value.descricao.trim()) {
-    mensagemErro.value = 'Por favor, escreve uma justificação na descrição.'
+  const tipoAtual = pedido.value.turnoAtual.startsWith('TP') ? 'TP' : 'T'
+  const tipoNovo = pedido.value.turnoNovo.startsWith('TP') ? 'TP' : 'T'
+
+  if (tipoAtual !== tipoNovo) {
+    mensagemErro.value = 'Não é possível trocar entre turnos Teóricos (T) e Práticos (TP).'
     mostrarPopupErro.value = true
     return
   }
+
+  pedido.value.tipoTurno = tipoAtual === 'T' ? 'teorico' : 'pratico'
 
   const ultimoId = Math.max(...pedidos.value.map(p => Number(p.id) || 0), 0)
 
@@ -153,18 +178,17 @@ async function submeter() {
     id: String(ultimoId + 1),
     tipo: 'trocaTurno',
     alunoId: loginStore.user_id,
-    ucId: Number(pedido.value.ucId),
+    ucId: pedido.value.ucId,
+    turnoAtual: pedido.value.turnoAtual,
     turnoNovo: pedido.value.turnoNovo,
     tipoTurno: pedido.value.tipoTurno,
     descricao: pedido.value.descricao,
-    estado: 'pendente',
-    turnoAtual: turnoAtualSelecionado.value
+    estado: 'pendente'
   }
 
   await axios.post('http://localhost:3001/pedidos', novoPedido)
   mostrarPopupSucesso.value = true
 }
-
 </script>
 
 <style scoped>
@@ -253,20 +277,21 @@ async function submeter() {
   background-color: #0B074D;
   color: white;
   border-radius: 20px;
-  padding-left:15px;
-  padding-right:15px;
+  padding-left: 15px;
+  padding-right: 15px;
   padding-top: 5px;
   padding-bottom: 5px;
   border: 1px solid black;
 }
 
-.confirmar:hover{
+.confirmar:hover {
   cursor: pointer;
 }
 
 .popup {
   position: fixed;
-  top: 0; left: 0;
+  top: 0;
+  left: 0;
   width: 100vw;
   height: 100vh;
   background: rgba(0, 0, 0, 0.6);
@@ -287,5 +312,4 @@ async function submeter() {
   margin-top: 16px;
   justify-content: center;
 }
-
 </style>

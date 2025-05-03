@@ -1,61 +1,61 @@
 <script setup>
-import { ref, onMounted, computed } from 'vue'
-import { useRouter } from 'vue-router'
-import axios from 'axios'
+  import { ref, onMounted, computed } from 'vue'
+  import { useRouter } from 'vue-router'
+  import axios from 'axios'
 
-const pedidos = ref([])
-const alunos = ref([])
-const ucs = ref([])
-const search = ref('')
-const router = useRouter()
+  const pedidos = ref([])
+  const alunos = ref([])
+  const ucs = ref([])
+  const search = ref('')
+  const router = useRouter()
 
-onMounted(async () => {
-  const [p, a, u] = await Promise.all([
-    axios.get('http://localhost:3001/pedidos'),
-    axios.get('http://localhost:3001/alunos'),
-    axios.get('http://localhost:3001/ucs')
-  ])
-  pedidos.value = p.data
-  alunos.value = a.data
-  ucs.value = u.data
-})
-
-const getAlunoNome = (id) => alunos.value.find(a => a.id === id)?.nome || 'Desconhecido'
-
-const getUcNome = (id) => ucs.value.find(u => u.id == id)?.nome || 'UC desconhecida'
-
-const getTurnoAtual = (pedido) => {
-  const aluno = alunos.value.find(a => a.id === pedido.alunoId)
-  const inscricao = aluno?.inscricoes?.find(i => i.ucId == pedido.ucId)
-  if (!inscricao) return 'Desconhecido'
-  return pedido.tipoTurno === 'teorico' ? inscricao.teorico : inscricao.pratico
-}
-
-const getProfessorFromTurno = (pedido) => {
-  const uc = ucs.value.find(u => u.id == pedido.ucId)
-  if (!uc || !uc.turnos) return ''
-  const turno = uc.turnos.find(
-    t => t.nome === getTurnoAtual(pedido) || t.sala === pedido.salaAtual
-  )
-  return turno?.professor || 'Desconhecido'
-}
-
-const filteredPedidos = computed(() =>
-  pedidos.value.filter(p => {
-    const ucNome = getUcNome(p.ucId).toLowerCase()
-    const alunoNome = p.alunoId ? getAlunoNome(p.alunoId).toLowerCase() : ''
-    const professorNome = getProfessorFromTurno(p).toLowerCase()
-    return (
-      ucNome.includes(search.value.toLowerCase()) ||
-      alunoNome.includes(search.value.toLowerCase()) ||
-      professorNome.includes(search.value.toLowerCase())
-    )
+  onMounted(async () => {
+    const [p, a, u] = await Promise.all([
+      axios.get('http://localhost:3001/pedidos'),
+      axios.get('http://localhost:3001/alunos'),
+      axios.get('http://localhost:3001/ucs')
+    ])
+    pedidos.value = p.data
+    alunos.value = a.data
+    ucs.value = u.data
   })
-)
 
-function verPedido(id) {
-  router.push({ name: 'PedidosDetalhes', params: { id } })
-}
+  const getAlunoNome = (id) => alunos.value.find(a => a.id === id)?.nome || 'Desconhecido'
+
+  const getUcNome = (id) => ucs.value.find(u => u.id == id)?.nome || 'UC desconhecida'
+
+  const getTurnoAtual = (pedido) => {
+    const aluno = alunos.value.find(a => a.id === pedido.alunoId)
+    const inscricao = aluno?.inscricoes?.find(i => i.ucId == pedido.ucId)
+    if (!inscricao) return 'Desconhecido'
+    return pedido.tipoTurno === 'teorico' ? inscricao.teorico : inscricao.pratico
+  }
+
+  const getProfessorFromTurno = (pedido) => {
+    const uc = ucs.value.find(u => u.id == pedido.ucId)
+    if (!uc || !uc.turnos) return ''
+    const turno = uc.turnos.find(
+      t => t.nome === getTurnoAtual(pedido) || t.sala === pedido.salaAtual
+    )
+    return turno?.professor || 'Desconhecido'
+  }
+
+  const filteredPedidos = computed(() =>
+    pedidos.value.filter(p => {
+      const ucNome = getUcNome(p.ucId).toLowerCase()
+      const alunoNome = p.alunoId ? getAlunoNome(p.alunoId).toLowerCase() : ''
+      const professorNome = getProfessorFromTurno(p).toLowerCase()
+      return (
+        ucNome.includes(search.value.toLowerCase()) ||
+        alunoNome.includes(search.value.toLowerCase()) ||
+        professorNome.includes(search.value.toLowerCase())
+      )
+    })
+  )
+
+  function verPedido(id) {
+    router.push({ name: 'PedidosDetalhes', params: { id } })
+  }
 </script>
 
 

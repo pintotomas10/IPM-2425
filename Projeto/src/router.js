@@ -14,6 +14,7 @@ import HorarioAluno from "./pages/pagesDC/HorarioAluno.vue";
 
 import Horario from "./pages/pagesAluno/Horario.vue";
 import PedidosAluno from "./pages/pagesAluno/PedidosAluno.vue";
+import NovoPedido from "./pages/pagesAluno/NovoPedido.vue";
 import UCAluno from "./pages/pagesAluno/UCAluno.vue";
 import UCDetalhesAluno from "./pages/pagesAluno/UCDetalhesAluno.vue";
 
@@ -106,6 +107,12 @@ const links = [
         path: '/pedidosAluno',
         name: 'PedidosAluno',
         component: PedidosAluno,
+        meta: { requiresAuth: true, role: 'aluno' }
+      },
+      {
+        path: '/pedidosAluno/novoPedido',
+        name: 'NovoPedido',
+        component: NovoPedido,
         meta: { requiresAuth: true, role: 'aluno' }
       },
       {

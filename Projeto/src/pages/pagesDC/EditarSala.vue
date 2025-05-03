@@ -64,8 +64,9 @@ const isSalaOcupada = (salaId, horaFiltro = null, diaFiltro = null) => {
 };
 
 const salasLivres = computed(() => {
+  const turnoAtual = getTurnoAtual();
   return salas.value.filter(
-    (sala) => !isSalaOcupada(sala.id).ocupada || sala.id === getTurnoAtual()?.sala
+    (sala) => !isSalaOcupada(sala.id).ocupada && sala.id !== turnoAtual?.sala
   );
 });
 

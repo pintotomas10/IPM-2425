@@ -31,6 +31,11 @@ function verHorario() {
   router.push({ name: 'HorarioUC', params: { id: ucsId } });
 }
 
+function editarSala(turnoNome) {
+  router.push({ name: 'EditarSala', params: { ucId: ucsId, turnoNome } });
+}
+
+
 </script>
 
 <template>
@@ -58,6 +63,7 @@ function verHorario() {
               <p>Inscritos: {{ turno.alunosInscritos || 0 }}</p>
               <p>Capacidade: {{ turno.capacidade }}</p>
             </div>
+            <button class="btn" @click="editarSala(turno.nome)">Editar Sala</button>
           </div>
         </div>
       </div>

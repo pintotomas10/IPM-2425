@@ -241,9 +241,7 @@ function getTurnosDisponiveis() {
 }
 
 .btn.confirmar:disabled {
-  background-color: #0B074D;
   opacity: 0.8;
-  color: white;
   cursor: not-allowed;
 }
 

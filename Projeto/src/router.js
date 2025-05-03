@@ -7,6 +7,7 @@ import HorarioUC from './pages/pagesDC/HorarioUC.vue';
 import Alunos from './pages/pagesDC/Alunos.vue';
 import AlunosDetalhes from "./pages/pagesDC/AlunosDetalhes.vue";
 import EditarTurno from "./pages/pagesDC/EditarTurno.vue";
+import EditarSala from "./pages/pagesDC/EditarSala.vue";
 import Salas from "./pages/pagesDC/Salas.vue";
 import Pedidos from "./pages/pagesDC/Pedidos.vue";
 import PedidosDetalhes from "./pages/pagesDC/PedidosDetalhes.vue";
@@ -73,6 +74,12 @@ const links = [
         component: EditarTurno,
         meta: { requiresAuth: true, role: 'admin' }
     },
+    {
+        path: '/uc/:ucId/editar-sala/:turnoNome',
+        name: 'EditarSala',
+        component: EditarSala,
+        meta: { requiresAuth: true, role: 'admin' }
+    },    
     {
         path: '/salas',
         name: 'Salas',

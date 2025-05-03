@@ -42,16 +42,20 @@ const getHoraAtual = () => {
 const isSalaOcupada = (salaId, horaFiltro = null, diaFiltro = null) => {
   const diaAtual = diaFiltro || getDiaAtual();
   const horaAtual = horaFiltro || getHoraAtual();
+  const turnoAtual = getTurnoAtual();
 
   for (const uc of ucs.value) {
     if (!uc.turnos) continue;
     for (const turno of uc.turnos) {
-      if (
-        turno.sala === salaId &&
+      const mesmaSala = turno.sala === salaId;
+      const mesmoHorario =
         turno.dia === diaAtual &&
         turno.inicio <= horaAtual &&
-        turno.fim > horaAtual
-      ) {
+        turno.fim > horaAtual;
+
+      const naoMesmoTurnoAtual = !(turno.nome === turnoAtual?.nome);
+
+      if (mesmaSala && mesmoHorario && naoMesmoTurnoAtual) {
         return {
           ocupada: true,
           turno: turno.nome,
@@ -64,21 +68,46 @@ const isSalaOcupada = (salaId, horaFiltro = null, diaFiltro = null) => {
 };
 
 const salasLivres = computed(() => {
-  const turnoAtual = getTurnoAtual();
-  return salas.value.filter(
-    (sala) => !isSalaOcupada(sala.id).ocupada && sala.id !== turnoAtual?.sala
-  );
+  const turno = getTurnoAtual();
+  if (!turno) return [];
+
+  return salas.value.filter((sala) => {
+    const ocupada = isSalaOcupada(sala.id).ocupada;
+
+    //TP - verifica a capacidade da sala
+    const isTP = turno.nome.startsWith('TP');
+    const capacidadeOkTP = !isTP || sala.capacidade >= turno.capacidade;
+
+    //T - verifica se a capacidade da sala é suficiente para o número de inscritos
+    const capacidadeOkNaoTP = turno.nome.startsWith('TP') || sala.capacidade >= turno.alunosInscritos;
+
+    return !ocupada && capacidadeOkTP && capacidadeOkNaoTP && sala.id !== turno.sala;
+  });
 });
+
 
 const confirmarTrocaSala = async () => {
   const uc = getUc();
   if (!uc) return;
 
+  const turnoAtual = getTurnoAtual();
+  const salaSelecionada = salas.value.find(s => s.id === novaSala.value);
+
+  // Validação extra para turnos TP
+  if (turnoAtual.nome.startsWith('TP')) {
+    if (salaSelecionada.capacidade < turnoAtual.capacidade) {
+      alert(`A sala selecionada tem capacidade inferior à do turno TP (${turnoAtual.capacidade}).`);
+      return;
+    }
+  }
+
   const turnosAtualizados = uc.turnos.map(turno => {
     if (turno.nome === turnoNome) {
+      const manterCapacidade = turno.nome.startsWith("TP");
       return {
         ...turno,
-        sala: novaSala.value
+        sala: novaSala.value,
+        capacidade: manterCapacidade ? turno.capacidade : salaSelecionada?.capacidade || 0
       };
     }
     return turno;
@@ -90,9 +119,9 @@ const confirmarTrocaSala = async () => {
   });
 
   showSuccess.value = true;
-
-
 };
+
+
 
 const fecharPopup = () => {
   showSuccess.value = false; // Oculta o popup
@@ -122,6 +151,8 @@ const confirmarCancelamento = () => {
           <p><strong>Sala Atual:</strong> {{ getTurnoAtual()?.sala || '—' }}</p>
           <p><strong>Dia:</strong> {{ getTurnoAtual()?.dia }}</p>
           <p><strong>Hora:</strong> {{ getTurnoAtual()?.inicio }} - {{ getTurnoAtual()?.fim }}</p>
+          <p><strong>Capacidade:</strong> {{ getTurnoAtual()?.capacidade }}</p>
+          <p><strong>Inscritos:</strong> {{ getTurnoAtual()?.alunosInscritos || 0 }}</p>
         </div>
 
         <div class="col-direita">
@@ -130,9 +161,10 @@ const confirmarCancelamento = () => {
             <select v-model="novaSala">
               <option disabled value="">Selecione</option>
               <option v-for="sala in salasLivres" :key="sala.id" :value="sala.id">
-                {{ sala.id }}
+                {{ sala.id }} — Cap: {{ sala.capacidade }}
               </option>
             </select>
+
           </div>
 
           <div class="botoes">

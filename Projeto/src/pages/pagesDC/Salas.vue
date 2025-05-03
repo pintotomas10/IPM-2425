@@ -69,14 +69,14 @@ const filteredSalas = computed(() => {
     <div class="search-bar-box">
       <div class="filters">
         <select v-model="filtroDia" class="filter-select">
-          <option value="">Hoje</option>
+          <option value="">Dia</option>
           <option v-for="dia in diasDaSemana" :key="dia" :value="dia">
             {{ dia }}
           </option>
         </select>
       
         <select v-model="filtroHora" class="filter-select">
-          <option value="">Agora</option>
+          <option value="">Hora</option>
           <option v-for="hora in horasDisponiveis" :key="hora" :value="hora">
             {{ hora }}
           </option>
@@ -140,7 +140,7 @@ const filteredSalas = computed(() => {
   font-size: 20px;
 }
 
-.filter-bar {
+.filters{
   display: flex;
   gap: 10px;
 }
@@ -151,8 +151,7 @@ const filteredSalas = computed(() => {
   border: none;
   background-color: #0c004c;
   color: white;
-  font-size: 16px;
-  font-weight: normal;
+  font-size: 1rem;
   height: 38px;
 }
 

@@ -46,7 +46,7 @@ const links = [
         path: '/uc/:id/horarioUC',
         name: 'HorarioUC',
         component: HorarioUC,
-        meta: { requiresAuth: true, role: 'admin', role: 'aluno'}
+        meta: { requiresAuth: true, role: 'admin'}
     },
     {
         path: '/alunos',

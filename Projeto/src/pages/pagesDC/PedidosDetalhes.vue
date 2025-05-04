@@ -161,11 +161,28 @@ const confirmarPedido = async () => {
   if (erroValidacao.value) return
 
   const uc = ucsStore.value.find(u => u.id == pedido.value.ucId)
-  const turno = uc.turnos.find(t => t.nome === pedido.value.turno)
+  if (!uc) return
 
-  turno.alunosInscritos += 1
-  await axios.patch(`http://localhost:3001/pedidos/${pedido.value.id}`, { estado: 'aceite' })
-  router.push({ name: 'Pedidos' })
+  const turnoNovo = uc.turnos.find(t => t.nome === pedido.value.turnoNovo)
+  const turnoAtual = uc.turnos.find(t => t.nome === pedido.value.turno)
+
+  if (!turnoNovo || !turnoAtual) {
+    console.error('Turno novo ou atual não encontrado')
+    return
+  }
+
+  turnoNovo.alunosInscritos += 1
+  turnoAtual.alunosInscritos = Math.max(0, turnoAtual.alunosInscritos - 1)
+
+  try {
+    await axios.put(`http://localhost:3001/ucs/${uc.id}`, uc)
+    await axios.patch(`http://localhost:3001/pedidos/${pedido.value.id}`, { estado: 'aceite' })
+
+    router.push({ name: 'Pedidos' })
+
+  } catch (error) {
+    console.error('Erro ao confirmar pedido:', error)
+  }
 }
 
 const confirmarTrocaSala = async () => {
@@ -255,7 +272,7 @@ watch([pedido, ucsStore], ([p, u]) => {
         </div>
 
         <div class="campos-turno" v-if="pedido.tipo === 'trocaTurno'">
-          <strong>Turno pretendido:</strong> <span class="tag">{{ pedido.turno }}</span>
+          <strong>Turno pretendido:</strong> <span class="tag">{{ pedido.turnoNovo }}</span>
         </div>
 
         <div class="campos-turno" v-if="pedido.tipo === 'trocaSala'">

@@ -56,6 +56,28 @@ const validarPedido = () => {
   }
 }
 
+const marcarNotificacaoComoLida = async (idPedido) => {
+  try {
+    // Atualiza o pedido para marcar como lido
+    await axios.patch(`http://localhost:3001/notificacoes/${idPedido}`, { lida: true });
+    
+    // Atualiza a lista de notificações localmente, modificando a notificação correspondente
+    const notificacaoIndex = notificacoes.value.findIndex(n => n.id === idPedido);
+    if (notificacaoIndex !== -1) {
+      notificacoes.value[notificacaoIndex].lida = true;
+    }
+
+    // Força o Vue a reavaliar os computeds (como o estado das notificações pendentes)
+    // Isso fará com que a bolinha desapareça automaticamente
+    notificacoes.value = [...notificacoes.value];
+    
+  } catch (error) {
+    console.error('Erro ao marcar a notificação como lida:', error);
+  }
+};
+
+
+
 onMounted(async () => {
   const { id } = route.params
   const [p, alunos, ucs] = await Promise.all([
@@ -131,13 +153,16 @@ const confirmarPedido = async () => {
 
   turnoNovo.alunosInscritos += 1
   await axios.patch(`http://localhost:3001/pedidos/${pedido.value.id}`, { estado: 'aceite' })
+  await marcarNotificacaoComoLida()
   router.push({ name: 'Pedidos' })
 }
 
 const confirmarRecusa = async () => {
   await axios.patch(`http://localhost:3001/pedidos/${pedido.value.id}`, { estado: 'recusado' })
+  await marcarNotificacaoComoLida()
   router.push({ name: 'Pedidos' })
 }
+
 </script>
 
 

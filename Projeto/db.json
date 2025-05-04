@@ -264,6 +264,9 @@
       "estado": "aceite"
     }
   ],
+  "notificacoes": [
+  
+  ],
   "config": {
     "horariosPublicados": true
   }

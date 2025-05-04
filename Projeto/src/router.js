@@ -12,6 +12,7 @@ import Salas from "./pages/pagesDC/Salas.vue";
 import Pedidos from "./pages/pagesDC/Pedidos.vue";
 import PedidosDetalhes from "./pages/pagesDC/PedidosDetalhes.vue";
 import HorarioAluno from "./pages/pagesDC/HorarioAluno.vue";
+import Notificacao from './pages/pagesDC/Notificacao.vue';
 
 import Horario from "./pages/pagesAluno/Horario.vue";
 import PedidosAluno from "./pages/pagesAluno/PedidosAluno.vue";
@@ -98,6 +99,12 @@ const links = [
         component: PedidosDetalhes,
         meta: { requiresAuth: true, role: 'admin' }
       },
+      {
+        path: '/notificacao',
+        name: 'Notificacao',
+        component: Notificacao,
+        meta: { requiresAuth: true, role: 'admin' }
+      },      
       {
         path: '/horario',
         name: 'Horario',

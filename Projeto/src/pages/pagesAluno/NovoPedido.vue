@@ -187,8 +187,26 @@ async function submeter() {
   }
 
   await axios.post('http://localhost:3001/pedidos', novoPedido)
+
+  // Adicionar notificação ao JSON
+  const resNotificacoes = await axios.get('http://localhost:3001/notificacoes')
+  const notificacoes = resNotificacoes.data
+  const novoIdNotificacao = Math.max(...notificacoes.map(n => Number(n.id) || 0), 0) + 1
+
+  const novaNotificacao = {
+    id: novoPedido.id,
+    utilizadorId: loginStore.user_id,
+    tipo: 'pedido',
+    mensagem: `Pedido de troca de turno submetido para a UC ${ucs.value.find(uc => uc.id === pedido.value.ucId)?.nome || ''}`,
+    data: new Date().toISOString(),
+    lida: false
+  }
+
+  await axios.post('http://localhost:3001/notificacoes', novaNotificacao)
+
   mostrarPopupSucesso.value = true
 }
+
 </script>
 
 <style scoped>

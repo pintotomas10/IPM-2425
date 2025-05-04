@@ -93,6 +93,8 @@ const confirmarTrocaSala = async () => {
   const turnoAtual = getTurnoAtual();
   const salaSelecionada = salas.value.find(s => s.id === novaSala.value);
 
+  if(novaSala.value === "") return;
+
   // Validação extra para turnos TP
   if (turnoAtual.nome.startsWith('TP')) {
     if (salaSelecionada.capacidade < turnoAtual.capacidade) {
@@ -169,7 +171,7 @@ const confirmarCancelamento = () => {
 
           <div class="botoes">
             <button class="btn cancelar" @click="cancelar">Cancelar</button>
-            <button class="btn confirmar" @click="confirmarTrocaSala">Confirmar</button>
+            <button class="btn confirmar" @click="confirmarTrocaSala" :disabled="novaSala==''">Confirmar</button>
           </div>
         </div>
       </div>
@@ -290,6 +292,11 @@ const confirmarCancelamento = () => {
 .btn.confirmar {
   background-color: #0B074D;
   color: white;
+}
+
+.btn.confirmar:disabled {
+  opacity: 0.8;
+  cursor: not-allowed;
 }
 
 .popup-overlay {

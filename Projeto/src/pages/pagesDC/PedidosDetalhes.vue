@@ -24,7 +24,7 @@ const validarPedido = () => {
   const uc = ucsStore.value.find(u => u.id == pedido.value.ucId)
   if (!uc) return
 
-  const turno = uc.turnos.find(t => t.nome === pedido.value.turno)
+  const turno = uc.turnos.find(t => t.nome === pedido.value.turnoNovo)
   if (!turno) {
     erroValidacao.value = 'Turno pretendido não encontrado.'
     return
@@ -106,6 +106,7 @@ const confirmarTrocaSala = async () => {
 
   await axios.put(`http://localhost:3001/ucs/${uc.id}`, uc)
   await axios.patch(`http://localhost:3001/pedidos/${pedido.value.id}`, { estado: 'aceite' })
+  //await marcarNotificacaoComoLida(pedido.value.id)
   router.push({ name: 'Pedidos' })
 }
 
@@ -148,36 +149,14 @@ const confirmarPedido = async () => {
   await axios.patch(`http://localhost:3001/pedidos/${pedido.value.id}`, {
     estado: 'aceite'
   })
-
-
-  try {
-    await axios.put(`http://localhost:3001/ucs/${uc.id}`, uc)
-    await axios.patch(`http://localhost:3001/pedidos/${pedido.value.id}`, { estado: 'aceite' })
-    await marcarNotificacaoComoLida(pedido.value.id) 
-    router.push({ name: 'Pedidos' })
-
-  } catch (error) {
-    console.error('Erro ao confirmar pedido:', error)
-  }
-}
-
-const confirmarTrocaSala = async () => {
-  validarSala()
-  if (erroSala.value) return
-
-  const uc = ucsStore.value.find(u => u.id == pedido.value.ucId)
-  const turno = uc.turnos.find(t => t.nome === pedido.value.turno)
-  turno.sala = salaSelecionada.value.nome
-
-  await axios.patch(`http://localhost:3001/pedidos/${pedido.value.id}`, { estado: 'aceite' })
-  await marcarNotificacaoComoLida(pedido.value.id) 
+  //await marcarNotificacaoComoLida(pedido.value.id)
   router.push({ name: 'Pedidos' })
 }
 
 
 const confirmarRecusa = async () => {
   await axios.patch(`http://localhost:3001/pedidos/${pedido.value.id}`, { estado: 'recusado' })
-  await marcarNotificacaoComoLida()
+  //await marcarNotificacaoComoLida(pedido.value.id)
   router.push({ name: 'Pedidos' })
 }
 

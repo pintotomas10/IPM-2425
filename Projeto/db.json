@@ -35,28 +35,28 @@
           "dia": "Tuesday",
           "inicio": "10:00",
           "fim": "12:00",
-          "capacidade": 30,
+          "capacidade": 100,
           "alunosInscritos": 1
         },
         {
           "nome": "TP1",
           "professor": "Creissac",
-          "sala": "CP1 0.08",
+          "sala": "CP1 1.01",
           "dia": "Wednesday",
           "inicio": "12:00",
           "fim": "14:00",
-          "capacidade": 25,
-          "alunosInscritos": 0
+          "capacidade": 40,
+          "alunosInscritos": 1
         },
         {
           "nome": "TP2",
           "professor": "Creissac",
-          "sala": "CP1 0.08",
+          "sala": "CP1 1.01",
           "dia": "Thursday",
           "inicio": "14:00",
           "fim": "16:00",
-          "capacidade": 25,
-          "alunosInscritos": 3
+          "capacidade": 40,
+          "alunosInscritos": 2
         }
       ]
     },
@@ -67,7 +67,7 @@
         {
           "nome": "T1",
           "professor": "Lurdes Teixeira",
-          "sala": "CP1 1.01",
+          "sala": "CP1 0.08",
           "dia": "Tuesday",
           "inicio": "14:00",
           "fim": "16:00",
@@ -77,11 +77,11 @@
         {
           "nome": "TP1",
           "professor": "Cláudia Araújo",
-          "sala": "CP1 1.02",
+          "sala": "CP1 1.01",
           "dia": "Thursday",
           "inicio": "14:00",
           "fim": "16:00",
-          "capacidade": 20,
+          "capacidade": 50,
           "alunosInscritos": 0
         }
       ]
@@ -93,7 +93,7 @@
         {
           "nome": "T1",
           "professor": "Lurdes Teixeira",
-          "sala": "CP1 1.01",
+          "sala": "CP1 0.08",
           "dia": "Tuesday",
           "inicio": "08:00",
           "fim": "10:00",
@@ -107,7 +107,7 @@
           "dia": "Thursday",
           "inicio": "14:00",
           "fim": "16:00",
-          "capacidade": 20,
+          "capacidade": 50,
           "alunosInscritos": 3
         }
       ]
@@ -119,21 +119,21 @@
         {
           "nome": "T1",
           "professor": "João Fernandes",
-          "sala": "CP2 2.03",
+          "sala": "CP1 1.02",
           "dia": "Monday",
           "inicio": "14:00",
           "fim": "16:00",
-          "capacidade": 100,
+          "capacidade": 50,
           "alunosInscritos": 3
         },
         {
           "nome": "TP1",
           "professor": "Manuel Alves",
-          "sala": "CP2 2.04",
+          "sala": "CP2 2.03",
           "dia": "Wednesday",
           "inicio": "10:00",
           "fim": "12:00",
-          "capacidade": 15,
+          "capacidade": 20,
           "alunosInscritos": 3
         }
       ]
@@ -237,19 +237,19 @@
     },
     {
       "id": "CP1 1.01",
-      "capacidade": 100
+      "capacidade": 50
     },
     {
       "id": "CP1 1.02",
-      "capacidade": 100
+      "capacidade": 50
     },
     {
       "id": "CP2 2.03",
-      "capacidade": 100
+      "capacidade": 25
     },
     {
       "id": "CP2 2.04",
-      "capacidade": 100
+      "capacidade": 30
     }
   ],
   "pedidos": [
@@ -263,6 +263,9 @@
       "descricao": "Quero trocar para o T2",
       "estado": "aceite"
     }
+  ],
+  "notificacoes": [
+  
   ],
   "config": {
     "horariosPublicados": true

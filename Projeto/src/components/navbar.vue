@@ -1,10 +1,21 @@
 <script setup>
 import { useRoute, useRouter } from 'vue-router';
-import { ref } from 'vue';
+import { ref, computed, onMounted } from 'vue';
 
 const route = useRoute();
 const router = useRouter();
 const isMenuOpen = ref(false);
+const notificacoes = ref([]);
+
+onMounted(async () => {
+  const response = await fetch('/db.json');
+  const data = await response.json();
+  notificacoes.value = data.notificacoes;
+});
+
+const notificacoesPendentes = computed(() => {
+  return notificacoes.value.some(n => !n.lida);
+});
 
 function toggleMenu() {
   isMenuOpen.value = !isMenuOpen.value;
@@ -15,76 +26,79 @@ function gotoUC() {
   isMenuOpen.value = false;
 }
 
+function gotoNotificacao() {
+  router.push('/notificacao');
+  isMenuOpen.value = false;
+}
+
 function gotoAlunos() {
   router.push('/alunos');
   isMenuOpen.value = false;
 }
 
-function gotoSalas(){
+function gotoSalas() {
   router.push('/salas');
   isMenuOpen.value = false;
 }
 
-function gotoPedidos(){
+function gotoPedidos() {
   router.push('/pedidos');
   isMenuOpen.value = false;
 }
 
-function gotoLogin(){
+function gotoLogin() {
   router.push('/login');
   isMenuOpen.value = false;
 }
 </script>
 
+
 <template>
   <body>
-  <header class="header">
-    <div class="left-section">
-      <div class="logo-box" @click="gotoUC">
-        <img class="logo" src="/icons/logo.svg">
+    <header class="header">
+      <div class="left-section">
+        <div class="logo-box" @click="gotoUC">
+          <img class="logo" src="/icons/logo.svg">
+        </div>
+        <div class="notification-box" @click="gotoNotificacao">
+          <img class="notification-logo" src="/icons/notification.svg">
+          <div v-if="notificacoesPendentes" class="notification-badge"></div>
+        </div>
       </div>
-      <div class = notification-box>
-        <img class="notification-logo" src="/icons/notification.svg">
+      <div class="right-section">
+        <button @click="gotoUC" :class="{ active: route.path.startsWith('/uc') }">UC</button>
+        <button @click="gotoAlunos" :class="{ active: route.path.startsWith('/alunos')}">Alunos</button>
+        <button @click="gotoSalas" :class="{ active: route.path.startsWith('/salas') }">Salas</button>
+        <button @click="gotoPedidos" :class="{ active: route.path.startsWith('/pedidos') }">Pedidos</button>   
+        <div class="divisor">
+          <hr />
+          <div @click="gotoLogin" class="leave-box">
+            <img class="leave-icon" src="/icons/leave.svg">
+          </div>
+        </div>
       </div>
-    </div>
-    <div class="right-section">
+
+      <div class="small-screen-section">
+        <div @click="gotoLogin" class="leave-box small-screen-leave">
+          <img class="leave-icon" src="/icons/leave.svg">
+        </div>
+        <div class="hamburger-menu-icon" @click="toggleMenu">
+          <img class="menu-icon" src="/icons/menu.svg">
+        </div>
+      </div>
+    </header>
+
+    <div class="dropdown-menu" :class="{ 'is-open': isMenuOpen }">
       <button @click="gotoUC" :class="{ active: route.path.startsWith('/uc') }">UC</button>
       <button @click="gotoAlunos" :class="{ active: route.path.startsWith('/alunos')}">Alunos</button>
       <button @click="gotoSalas" :class="{ active: route.path.startsWith('/salas') }">Salas</button>
-      <button @click="gotoPedidos" :class="{ active: route.path.startsWith('/pedidos') }">Pedidos</button>   
-      <div class ="divisor">
-        <hr />
-        <div @click="gotoLogin" class ="leave-box">
-          <img class="leave-icon" src="/icons/leave.svg">
-        </div>
-      </div>
+      <button @click="gotoPedidos" :class="{ active: route.path.startsWith('/pedidos') }">Pedidos</button>
+      <button @click="gotoNotificacao" :class="{ active: route.path.startsWith('/notificacao') }">Notificações</button>
     </div>
+  </body>
+</template>
 
-    <div class="small-screen-section">
-      <div @click="gotoLogin" class="leave-box small-screen-leave">
-        <img class="leave-icon" src="/icons/leave.svg">
-      </div>
-      <div class="hamburger-menu-icon" @click="toggleMenu">
-        <img class="menu-icon" src="/icons/menu.svg">
-      </div>
-    </div>
-    
-    
-  </header>
-  <div class="dropdown-menu" :class="{ 'is-open': isMenuOpen }">
-    <button @click="gotoUC" :class="{ active: route.path.startsWith('/uc') }">UC</button>
-    <button @click="gotoAlunos" :class="{ active: route.path.startsWith('/alunos')}">Alunos</button>
-    <button @click="gotoSalas" :class="{ active: route.path.startsWith('/salas') }">Salas</button>
-    <button @click="gotoPedidos" :class="{ active: route.path.startsWith('/pedidos') }">Pedidos</button>
-  </div>
-</body>
-  </template>
-  
-  <script>
-  </script>
-  
-  
-  <style scoped>
+<style scoped>
 .header {
   height: 55px;
   display: flex;
@@ -106,12 +120,6 @@ function gotoLogin(){
   align-items: center;
 }
 
-.notification-box {
-  background-color: #d9d9d9;
-  padding: 5px;
-  border-radius: 10px;
-}
-
 .logo-box {
   background-color: #d9d9d9;
   margin-left: 24px;
@@ -121,11 +129,30 @@ function gotoLogin(){
 }
 
 .logo {
-  height: 24px;
+  height: 30px; /* Ajustado para evitar que o logo ocupe a página inteira */
+  width: auto;
+}
+
+.notification-box {
+  position: relative;
+  background-color: #d9d9d9;
+  padding: 5px;
+  border-radius: 10px;
 }
 
 .notification-logo {
   height: 20px;
+}
+
+.notification-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  width: 10px;
+  height: 10px;
+  background-color: #1a0f7c;
+  border-radius: 50%;
+  border: 2px solid white;
 }
 
 .right-section {
@@ -147,8 +174,8 @@ function gotoLogin(){
 .leave-box {
   padding: 5px;
   background-color: #d9d9d9;
-  height:35px;
-  border-radius:10px;
+  height: 35px;
+  border-radius: 10px;
 }
 
 .leave-box:hover {
@@ -156,9 +183,9 @@ function gotoLogin(){
 }
 
 hr {
-  margin-top:20px;
-  margin-right:10px;
-  border:none;
+  margin-top: 20px;
+  margin-right: 10px;
+  border: none;
   height: 35px;
   width: 2px;
   border-left: 1px solid black;
@@ -258,10 +285,9 @@ hr {
   .right-section {
     display: none;
   }
-  
+
   .small-screen-section {
     display: flex;
   }
 }
-
 </style>

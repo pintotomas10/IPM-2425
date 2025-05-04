@@ -97,11 +97,15 @@
   }
 
   .card{
-    width: 700px;
+    width: 100%;
+    max-width: 700px;
+    margin: 0 auto;
   }
 
   .search-bar-box {
-  width: 760px;
+    width: 100%;
+    max-width: 700px;
+    margin: 0 auto;
   }
   
   .search-bar-wrapper{
@@ -128,7 +132,9 @@
   }
 
   .list{
-    width: 750px;
+    width: 100%;
+    max-width: 750px;
+    margin: 0 auto;
   }
 </style>
   

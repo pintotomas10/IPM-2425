@@ -60,10 +60,44 @@ const validarPedido = () => {
   }
 }
 
+<<<<<<< HEAD
 const validarSala = () => {
   erroSala.value = ''
   const uc = ucsStore.value.find(u => u.id == pedido.value.ucId)
   if (!uc || !salaSelecionada.value) return
+=======
+const marcarNotificacaoComoLida = async (idPedido) => {
+  try {
+    // Atualiza o pedido para marcar como lido
+    await axios.patch(`http://localhost:3001/notificacoes/${idPedido}`, { lida: true });
+    
+    // Atualiza a lista de notificações localmente, modificando a notificação correspondente
+    const notificacaoIndex = notificacoes.value.findIndex(n => n.id === idPedido);
+    if (notificacaoIndex !== -1) {
+      notificacoes.value[notificacaoIndex].lida = true;
+    }
+
+    // Força o Vue a reavaliar os computeds (como o estado das notificações pendentes)
+    // Isso fará com que a bolinha desapareça automaticamente
+    notificacoes.value = [...notificacoes.value];
+    
+  } catch (error) {
+    console.error('Erro ao marcar a notificação como lida:', error);
+  }
+};
+
+
+
+onMounted(async () => {
+  const { id } = route.params
+  const [p, alunos, ucs] = await Promise.all([
+    axios.get(`http://localhost:3001/pedidos/${id}`),
+    axios.get(`http://localhost:3001/alunos`),
+    axios.get(`http://localhost:3001/ucs`)
+  ])
+  pedido.value = p.data
+  ucsStore.value = ucs.data
+>>>>>>> 89dca3f1034da1011358c4b91101f93a191c63ea
 
   const turno = uc.turnos.find(t => t.nome === pedido.value.turno)
   if (!turno) return
@@ -125,14 +159,17 @@ const confirmarTrocaSala = async () => {
   turno.sala = salaSelecionada.value.nome
 
   await axios.patch(`http://localhost:3001/pedidos/${pedido.value.id}`, { estado: 'aceite' })
+  await marcarNotificacaoComoLida()
   router.push({ name: 'Pedidos' })
 }
 
 const confirmarRecusa = async () => {
   await axios.patch(`http://localhost:3001/pedidos/${pedido.value.id}`, { estado: 'recusado' })
+  await marcarNotificacaoComoLida()
   router.push({ name: 'Pedidos' })
 }
 
+<<<<<<< HEAD
 onMounted(async () => {
   const { id } = route.params
   const [p, alunos, ucs, salasData] = await Promise.all([
@@ -170,6 +207,8 @@ onMounted(async () => {
 watch([pedido, ucsStore], ([p, u]) => {
   if (p && u.length && p.tipo === 'trocaTurno') validarPedido()
 })
+=======
+>>>>>>> 89dca3f1034da1011358c4b91101f93a191c63ea
 </script>
 
 <template>

@@ -33,6 +33,7 @@ function getTurnoAtual() {
 }
 
 async function confirmarTroca() {
+  if(novoTurno.value === "") return;
   const inscricoes = aluno.value.inscricoes.map(inscricao => {
     if (inscricao.ucId == ucId) {
       return {
@@ -62,11 +63,12 @@ function confirmarCancelamento() {
 function getTurnosDisponiveis() {
   const uc = getUc();
   if (!uc || !uc.turnos) return [];
+  const turnoAtual = getTurnoAtual();
   return uc.turnos.filter(turno => {
     if (tipoTurno === 'teorico') {
-      return turno.nome.startsWith('T') && !turno.nome.startsWith('TP');
+      return turno.nome.startsWith('T') && !turno.nome.startsWith('TP') && turno.nome !== turnoAtual;
     } else {
-      return turno.nome.startsWith('TP');
+      return turno.nome.startsWith('TP') && turno.nome !== turnoAtual;
     }
   });
 }
@@ -105,14 +107,14 @@ function getTurnosDisponiveis() {
             :key="turno.nome"
             :value="turno.nome"
           >
-            {{ turno.nome }}
+            {{ turno.nome }} - {{ turno.dia }}, {{ turno.inicio }} - {{ turno.fim }}
           </option>
         </select>
       </div>
 
       <div class="botoes">
         <button class="btn cancelar" @click="cancelar">Cancelar</button>
-        <button class="btn confirmar" @click="confirmarTroca">Confirmar</button>
+        <button class="btn confirmar" @click="confirmarTroca" :disabled="novoTurno === ''">Confirmar</button>
       </div>
     </div>
   </div>
@@ -126,6 +128,7 @@ function getTurnosDisponiveis() {
       </div>
     </div>
   </div>
+  
   <div v-if="showCancelConfirm" class="popup-overlay">
     <div class="popup">
       <div>
@@ -235,6 +238,11 @@ function getTurnosDisponiveis() {
 .btn.confirmar {
   background-color: #0B074D;
   color: white;
+}
+
+.btn.confirmar:disabled {
+  opacity: 0.8;
+  cursor: not-allowed;
 }
 
 .popup-overlay {

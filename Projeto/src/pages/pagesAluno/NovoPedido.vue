@@ -17,7 +17,7 @@
         <span>Turno Atual:</span>
         <select v-model="pedido.turnoAtual" class="select">
           <option disabled value="">Seleciona</option>
-          <option v-for="t in turnosDaUc" :key="t.nome" :value="t.nome">{{ t.nome }}</option>
+          <option v-for="t in turnosInscritosNaUc" :key="t.nome" :value="t.nome">{{ t.nome }}</option>
         </select>
       </div>
 
@@ -120,6 +120,16 @@ const ucsInscritas = computed(() => {
 const turnosDaUc = computed(() => {
   const uc = ucs.value.find(uc => Number(uc.id) === Number(pedido.value.ucId))
   return uc?.turnos || []
+})
+
+const turnosInscritosNaUc = computed(() => {
+  const inscricao = aluno.value?.inscricoes?.find(i => i.ucId === pedido.value.ucId)
+  if (!inscricao) return []
+
+  return [inscricao.teorico, inscricao.pratico]
+    .filter(Boolean)
+    .map(nome => turnosDaUc.value.find(t => t.nome === nome))
+    .filter(Boolean)
 })
 
 const turnosFiltrados = computed(() => {

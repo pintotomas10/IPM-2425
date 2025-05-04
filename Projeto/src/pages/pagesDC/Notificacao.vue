@@ -68,6 +68,17 @@ const notificacoesFiltradas = computed(() => {
   return lista;
 });
 
+function handleNotificacaoClick(notificacao) {
+  if (notificacao.estado === 'pendente') {
+    irParaPedido(notificacao.id);
+    notificacao.lida === true;
+  } else {
+    marcarComoLido(notificacao);
+    notificacao.lida === true;
+  }
+}
+
+
 </script>
 
 <template>
@@ -106,7 +117,7 @@ const notificacoesFiltradas = computed(() => {
             <button
               class="estado"
               :style="{ backgroundColor: notificacao.estado === 'pendente' ? 'gray' : '#0B074D' }"
-              @click="notificacao.estado === 'pendente' ? irParaPedido(notificacao.id) : marcarComoLido(notificacao)"
+              @click="handleNotificacaoClick(notificacao)"
             >
               {{ notificacao.estado === 'pendente' ? 'Pendente' : 'Lido' }}
             </button>

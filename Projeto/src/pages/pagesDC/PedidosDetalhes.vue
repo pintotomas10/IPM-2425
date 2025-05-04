@@ -177,7 +177,7 @@ const confirmarPedido = async () => {
   try {
     await axios.put(`http://localhost:3001/ucs/${uc.id}`, uc)
     await axios.patch(`http://localhost:3001/pedidos/${pedido.value.id}`, { estado: 'aceite' })
-
+    await marcarNotificacaoComoLida(pedido.value.id) 
     router.push({ name: 'Pedidos' })
 
   } catch (error) {
@@ -194,13 +194,13 @@ const confirmarTrocaSala = async () => {
   turno.sala = salaSelecionada.value.nome
 
   await axios.patch(`http://localhost:3001/pedidos/${pedido.value.id}`, { estado: 'aceite' })
-  await marcarNotificacaoComoLida()
+  await marcarNotificacaoComoLida(pedido.value.id) 
   router.push({ name: 'Pedidos' })
 }
 
 const confirmarRecusa = async () => {
   await axios.patch(`http://localhost:3001/pedidos/${pedido.value.id}`, { estado: 'recusado' })
-  await marcarNotificacaoComoLida()
+  await marcarNotificacaoComoLida(pedido.value.id)
   router.push({ name: 'Pedidos' })
 }
 

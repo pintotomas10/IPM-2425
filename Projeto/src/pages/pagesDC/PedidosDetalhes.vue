@@ -17,7 +17,7 @@ const erroSala = ref('')
 const inscricoesAluno = ref([])
 const ucsStore = ref([])
 const salas = ref([])
-const salaSelecionada = ref(null)
+const novaSalaTexto = ref('')
 
 const validarPedido = () => {
   erroValidacao.value = ''
@@ -60,63 +60,34 @@ const validarPedido = () => {
   }
 }
 
-const marcarNotificacaoComoLida = async (idPedido) => {
-  try {
-    // Atualiza o pedido para marcar como lido
-    await axios.patch(`http://localhost:3001/notificacoes/${idPedido}`, { lida: true });
-    
-    // Atualiza a lista de notificações localmente, modificando a notificação correspondente
-    const notificacaoIndex = notificacoes.value.findIndex(n => n.id === idPedido);
-    if (notificacaoIndex !== -1) {
-      notificacoes.value[notificacaoIndex].lida = true;
-    }
-
-    // Força o Vue a reavaliar os computeds (como o estado das notificações pendentes)
-    // Isso fará com que a bolinha desapareça automaticamente
-    notificacoes.value = [...notificacoes.value];
-    
-  } catch (error) {
-    console.error('Erro ao marcar a notificação como lida:', error);
-  }
-};
-
 const validarSala = () => {
   erroSala.value = ''
   const uc = ucsStore.value.find(u => u.id == pedido.value.ucId)
-  if (!uc || !salaSelecionada.value) return
-
+  if (!uc) return
 
   const turno = uc.turnos.find(t => t.nome === pedido.value.turno)
   if (!turno) return
 
-  const capacidadeSala = salaSelecionada.value.capacidade
+  const novaSala = novaSalaTexto.value.trim()
+  const salaInfo = salas.value.find(s => s.id === novaSala)
+  const capacidadeSala = salaInfo?.capacidade || 0
   const alunosInscritos = turno.alunosInscritos
-  let limite = capacidadeSala
 
-  if (turno.tipo !== 'T') {
-    const tamanhoTurma = turno.tamanhoTurma || 9999
-    limite = Math.min(tamanhoTurma, capacidadeSala)
+  if (alunosInscritos > capacidadeSala) {
+    erroSala.value = `A nova sala só comporta ${capacidadeSala} alunos. Existem ${alunosInscritos} inscritos.`
+    return
   }
 
-  if (alunosInscritos > limite) {
-    erroSala.value = `A nova sala só comporta ${limite} alunos. Existem ${alunosInscritos} inscritos.`
-  }
+  const dia = turno.dia
+  const inicio = turno.inicio
+  const fim = turno.fim
 
-  const turnoAtual = uc.turnos.find(t => t.nome === pedido.value.turno)
-  if (!turnoAtual) return
-
-  const dia = turnoAtual.dia
-  const inicio = turnoAtual.inicio
-  const fim = turnoAtual.fim
-  const novaSala = salaSelecionada.value.nome || salaSelecionada.value.id
-
-  // Verifica todas as UCs e todos os turnos
   const conflito = ucsStore.value.some(uc =>
     uc.turnos?.some(t =>
-      t.nome !== turnoAtual.nome && 
+      t.nome !== turno.nome &&
       t.sala === novaSala &&
       t.dia === dia &&
-      !(fim <= t.inicio || inicio >= t.fim) 
+      !(fim <= t.inicio || inicio >= t.fim)
     )
   )
 
@@ -125,36 +96,18 @@ const validarSala = () => {
   }
 }
 
-onMounted(async () => {
-  const { id } = route.params
-  const [p, alunos, ucs] = await Promise.all([
-    axios.get(`http://localhost:3001/pedidos/${id}`),
-    axios.get(`http://localhost:3001/alunos`),
-    axios.get(`http://localhost:3001/ucs`)
-  ])
-  pedido.value = p.data
-  ucsStore.value = ucs.data
+const confirmarTrocaSala = async () => {
+  validarSala()
+  if (erroSala.value) return
 
-  const autorId = pedido.value.alunoId
-  const aluno = alunos.data.find(a => a.id === autorId)
-  autorNome.value = aluno?.nome || 'Desconhecido'
-  estatuto.value = aluno?.estatuto === 'sim' ? 'Sim' : 'Não'
-  inscricoesAluno.value = aluno?.inscricoes || []
+  const uc = ucsStore.value.find(u => u.id == pedido.value.ucId)
+  const turno = uc.turnos.find(t => t.nome === pedido.value.turno)
+  turno.sala = novaSalaTexto.value.trim()
 
-  const inscricaoUc = inscricoesAluno.value.find(i => i.ucId == pedido.value.ucId)
-  if (inscricaoUc) {
-    pedido.value.turnoAtual =
-      pedido.value.tipoTurno === 'teorico'
-        ? inscricaoUc.teorico
-        : inscricaoUc.pratico
-  }
-
-  ucNome.value = ucs.data.find(u => u.id == pedido.value.ucId)?.nome || ''
-})
-
-watch([pedido, ucsStore], ([p, u]) => {
-  if (p && u.length) validarPedido()
-})
+  await axios.put(`http://localhost:3001/ucs/${uc.id}`, uc)
+  await axios.patch(`http://localhost:3001/pedidos/${pedido.value.id}`, { estado: 'aceite' })
+  router.push({ name: 'Pedidos' })
+}
 
 const confirmarPedido = async () => {
   validarPedido()
@@ -167,40 +120,41 @@ const confirmarPedido = async () => {
   const turnoAtual = uc.turnos.find(t => t.nome === pedido.value.turno)
 
   if (!turnoNovo || !turnoAtual) {
-    console.error('Turno novo ou atual não encontrado')
+    erroValidacao.value = 'Turno atual ou novo não encontrado.'
     return
   }
 
   turnoNovo.alunosInscritos += 1
   turnoAtual.alunosInscritos = Math.max(0, turnoAtual.alunosInscritos - 1)
+  await axios.put(`http://localhost:3001/ucs/${uc.id}`, uc)
 
-  try {
-    await axios.put(`http://localhost:3001/ucs/${uc.id}`, uc)
-    await axios.patch(`http://localhost:3001/pedidos/${pedido.value.id}`, { estado: 'aceite' })
+  const alunoRes = await axios.get(`http://localhost:3001/alunos/${pedido.value.alunoId}`)
+  const aluno = alunoRes.data
 
-    router.push({ name: 'Pedidos' })
+  const inscricoesAtualizadas = aluno.inscricoes.map(inscricao => {
+    if (inscricao.ucId === pedido.value.ucId) {
+      return {
+        ...inscricao,
+        [pedido.value.tipoTurno]: pedido.value.turnoNovo
+      }
+    }
+    return inscricao
+  })
 
-  } catch (error) {
-    console.error('Erro ao confirmar pedido:', error)
-  }
-}
+  await axios.put(`http://localhost:3001/alunos/${aluno.id}`, {
+    ...aluno,
+    inscricoes: inscricoesAtualizadas
+  })
+  await axios.patch(`http://localhost:3001/pedidos/${pedido.value.id}`, {
+    estado: 'aceite'
+  })
 
-const confirmarTrocaSala = async () => {
-  validarSala()
-  if (erroSala.value) return
-
-  const uc = ucsStore.value.find(u => u.id == pedido.value.ucId)
-  const turno = uc.turnos.find(t => t.nome === pedido.value.turno)
-  turno.sala = salaSelecionada.value.nome
-
-  await axios.patch(`http://localhost:3001/pedidos/${pedido.value.id}`, { estado: 'aceite' })
-  await marcarNotificacaoComoLida()
   router.push({ name: 'Pedidos' })
 }
 
+
 const confirmarRecusa = async () => {
   await axios.patch(`http://localhost:3001/pedidos/${pedido.value.id}`, { estado: 'recusado' })
-  await marcarNotificacaoComoLida()
   router.push({ name: 'Pedidos' })
 }
 
@@ -217,9 +171,11 @@ onMounted(async () => {
   salas.value = salasData.data
 
   if (pedido.value.tipo === 'trocaSala') {
-    autorNome.value = pedido.value.docenteNome || 'Desconhecido'
+    const uc = ucsStore.value.find(u => u.id == pedido.value.ucId)
+    const turno = uc?.turnos.find(t => t.nome === pedido.value.turno)
+    autorNome.value = turno?.professor || 'Desconhecido'
     estatuto.value = '—'
-    salaSelecionada.value = salas.value.find(s => s.id === pedido.value.salaAtual) || null
+    novaSalaTexto.value = pedido.value.salaNova
   } else {
     const aluno = alunos.data.find(a => a.id === pedido.value.alunoId)
     autorNome.value = aluno?.nome || 'Desconhecido'
@@ -268,7 +224,13 @@ watch([pedido, ucsStore], ([p, u]) => {
         </div>
 
         <div class="campos-turno" v-if="pedido.tipo === 'trocaSala'">
-          <strong>Sala atual:</strong> <span class="tag">{{ pedido.salaAtual }}</span>
+          <strong>Sala atual:</strong>
+          <span class="tag">
+            {{
+              ucsStore.find(u => u.id == pedido.ucId)
+                ?.turnos?.find(t => t.nome === pedido.turno)?.sala || 'Desconhecida'
+            }}
+          </span>
         </div>
 
         <div class="campos-turno" v-if="pedido.tipo === 'trocaTurno'">
@@ -277,12 +239,7 @@ watch([pedido, ucsStore], ([p, u]) => {
 
         <div class="campos-turno" v-if="pedido.tipo === 'trocaSala'">
           <strong>Nova sala:</strong>
-          <select class="novaSala" v-model="salaSelecionada" @change="validarSala">
-            <option disabled value="">Selecione</option>
-            <option v-for="s in salas" :key="s.id" :value="s">
-              {{ s.id }} (capacidade: {{ s.capacidade }})
-            </option>
-          </select>
+          <span class="tag">{{ pedido.salaNova }}</span>
         </div>
       </div>
 
@@ -292,8 +249,8 @@ watch([pedido, ucsStore], ([p, u]) => {
       <div class="botoes">
         <button @click="router.push({ name: 'Pedidos' })">Voltar</button>
         <div>
-          <button style="margin-right: 15px; width: 105px;" @click="showRefusePopup = true">Recusar</button>
-          <button style="width: 105px;" @click="pedido.tipo === 'trocaSala' ? confirmarTrocaSala() : showConfirmPopup = true">Confirmar</button>
+          <button @click="showRefusePopup = true">Recusar</button>
+          <button style="margin-left: 10px;" @click="pedido.tipo === 'trocaSala' ? confirmarTrocaSala() : showConfirmPopup = true">Confirmar</button>
         </div>
       </div>
     </div>
@@ -301,7 +258,7 @@ watch([pedido, ucsStore], ([p, u]) => {
     <div v-if="showConfirmPopup" class="popup-overlay">
       <div class="popup-box">
         <h3>Confirmar ação</h3>
-        <p>Troca do turno {{ pedido.turno }} para o turno {{ pedido.turno }}</p>
+        <p>Troca do turno {{ pedido.turno }} para o turno {{ pedido.turnoNovo }}</p>
         <div class="popup-actions">
           <button class="cancelar" @click="showConfirmPopup = false">Cancelar</button>
           <button class="confirmar" @click="confirmarPedido">Confirmar</button>
@@ -457,15 +414,5 @@ watch([pedido, ucsStore], ([p, u]) => {
   border-radius: 8px;
   margin-bottom: 16px;
   text-align: center;
-}
-
-.novaSala {
-  margin-left: 5px;
-  height: 26px;
-  background-color: #d9d9d9;
-  border:none;
-  border-radius: 5px;
-  font-weight: bold;
-  font-size: 15px;
 }
 </style>

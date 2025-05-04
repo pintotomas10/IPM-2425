@@ -263,10 +263,28 @@
       "descricao": "Quero trocar para o T2",
       "estado": "aceite",
       "lido": true
+    },
+    {
+      "id": "2",
+      "tipo": "trocaTurno",
+      "alunoId": "a104975",
+      "ucId": 1,
+      "turnoAtual": "T1",
+      "turnoNovo": "T2",
+      "tipoTurno": "teorico",
+      "descricao": "Preciso de trocar ",
+      "estado": "recusado"
     }
   ],
   "notificacoes": [
-    
+    {
+      "id": "2",
+      "utilizadorId": "a104975",
+      "tipo": "pedido",
+      "mensagem": "Pedido de troca de turno submetido para a UC ",
+      "data": "2025-05-04T21:01:52.691Z",
+      "lida": true
+    }
   ],
   "config": {
     "item": {

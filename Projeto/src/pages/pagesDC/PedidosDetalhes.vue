@@ -149,12 +149,35 @@ const confirmarPedido = async () => {
     estado: 'aceite'
   })
 
+
+  try {
+    await axios.put(`http://localhost:3001/ucs/${uc.id}`, uc)
+    await axios.patch(`http://localhost:3001/pedidos/${pedido.value.id}`, { estado: 'aceite' })
+    await marcarNotificacaoComoLida(pedido.value.id) 
+    router.push({ name: 'Pedidos' })
+
+  } catch (error) {
+    console.error('Erro ao confirmar pedido:', error)
+  }
+}
+
+const confirmarTrocaSala = async () => {
+  validarSala()
+  if (erroSala.value) return
+
+  const uc = ucsStore.value.find(u => u.id == pedido.value.ucId)
+  const turno = uc.turnos.find(t => t.nome === pedido.value.turno)
+  turno.sala = salaSelecionada.value.nome
+
+  await axios.patch(`http://localhost:3001/pedidos/${pedido.value.id}`, { estado: 'aceite' })
+  await marcarNotificacaoComoLida(pedido.value.id) 
   router.push({ name: 'Pedidos' })
 }
 
 
 const confirmarRecusa = async () => {
   await axios.patch(`http://localhost:3001/pedidos/${pedido.value.id}`, { estado: 'recusado' })
+  await marcarNotificacaoComoLida()
   router.push({ name: 'Pedidos' })
 }
 

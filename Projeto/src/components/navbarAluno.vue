@@ -38,9 +38,6 @@ function gotoLogin(){
       <div class="logo-box" @click="gotoHorario">
         <img class="logo" src="/icons/logo.svg">
       </div>
-      <div class = notification-box>
-        <img class="notification-logo" src="/icons/notification.svg">
-      </div>
     </div>
     <div class="right-section">
       <button @click="gotoHorario" :class="{ active: route.path.startsWith('/horario') }">Horario</button>

@@ -60,12 +60,6 @@ const validarPedido = () => {
   }
 }
 
-<<<<<<< HEAD
-const validarSala = () => {
-  erroSala.value = ''
-  const uc = ucsStore.value.find(u => u.id == pedido.value.ucId)
-  if (!uc || !salaSelecionada.value) return
-=======
 const marcarNotificacaoComoLida = async (idPedido) => {
   try {
     // Atualiza o pedido para marcar como lido
@@ -86,18 +80,11 @@ const marcarNotificacaoComoLida = async (idPedido) => {
   }
 };
 
+const validarSala = () => {
+  erroSala.value = ''
+  const uc = ucsStore.value.find(u => u.id == pedido.value.ucId)
+  if (!uc || !salaSelecionada.value) return
 
-
-onMounted(async () => {
-  const { id } = route.params
-  const [p, alunos, ucs] = await Promise.all([
-    axios.get(`http://localhost:3001/pedidos/${id}`),
-    axios.get(`http://localhost:3001/alunos`),
-    axios.get(`http://localhost:3001/ucs`)
-  ])
-  pedido.value = p.data
-  ucsStore.value = ucs.data
->>>>>>> 89dca3f1034da1011358c4b91101f93a191c63ea
 
   const turno = uc.turnos.find(t => t.nome === pedido.value.turno)
   if (!turno) return
@@ -138,6 +125,37 @@ onMounted(async () => {
   }
 }
 
+onMounted(async () => {
+  const { id } = route.params
+  const [p, alunos, ucs] = await Promise.all([
+    axios.get(`http://localhost:3001/pedidos/${id}`),
+    axios.get(`http://localhost:3001/alunos`),
+    axios.get(`http://localhost:3001/ucs`)
+  ])
+  pedido.value = p.data
+  ucsStore.value = ucs.data
+
+  const autorId = pedido.value.alunoId
+  const aluno = alunos.data.find(a => a.id === autorId)
+  autorNome.value = aluno?.nome || 'Desconhecido'
+  estatuto.value = aluno?.estatuto === 'sim' ? 'Sim' : 'Não'
+  inscricoesAluno.value = aluno?.inscricoes || []
+
+  const inscricaoUc = inscricoesAluno.value.find(i => i.ucId == pedido.value.ucId)
+  if (inscricaoUc) {
+    pedido.value.turnoAtual =
+      pedido.value.tipoTurno === 'teorico'
+        ? inscricaoUc.teorico
+        : inscricaoUc.pratico
+  }
+
+  ucNome.value = ucs.data.find(u => u.id == pedido.value.ucId)?.nome || ''
+})
+
+watch([pedido, ucsStore], ([p, u]) => {
+  if (p && u.length) validarPedido()
+})
+
 const confirmarPedido = async () => {
   validarPedido()
   if (erroValidacao.value) return
@@ -169,7 +187,6 @@ const confirmarRecusa = async () => {
   router.push({ name: 'Pedidos' })
 }
 
-<<<<<<< HEAD
 onMounted(async () => {
   const { id } = route.params
   const [p, alunos, ucs, salasData] = await Promise.all([
@@ -207,8 +224,6 @@ onMounted(async () => {
 watch([pedido, ucsStore], ([p, u]) => {
   if (p && u.length && p.tipo === 'trocaTurno') validarPedido()
 })
-=======
->>>>>>> 89dca3f1034da1011358c4b91101f93a191c63ea
 </script>
 
 <template>

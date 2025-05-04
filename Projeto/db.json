@@ -261,13 +261,17 @@
       "turnoNovo": "T2",
       "tipoTurno": "teorico",
       "descricao": "Quero trocar para o T2",
-      "estado": "aceite"
+      "estado": "aceite",
+      "lido": true
     }
   ],
   "notificacoes": [
-  
+    
   ],
   "config": {
+    "item": {
+      "horariosPublicados": true
+    },
     "horariosPublicados": true
   }
 }

@@ -17,7 +17,7 @@
         <span>Turno Atual:</span>
         <select v-model="pedido.turnoAtual" class="select">
           <option disabled value="">Seleciona</option>
-          <option v-for="t in turnosInscritosNaUc" :key="t.nome" :value="t.nome">{{ t.nome }}</option>
+          <option v-for="t in turnosInscritosNaUc" :key="t.nome" :value="t.nome">{{ t.nome }} - {{ t.dia }}, {{ t.inicio }} - {{ t.fim }}</option>
         </select>
       </div>
 
@@ -25,7 +25,7 @@
         <span>Turno Pretendido:</span>
         <select v-model="pedido.turnoNovo" class="select">
           <option disabled value="">Seleciona</option>
-          <option v-for="t in turnosFiltrados" :key="t.nome" :value="t.nome">{{ t.nome }}</option>
+          <option v-for="t in turnosFiltrados" :key="t.nome" :value="t.nome">{{ t.nome }} - {{ t.dia }}, {{ t.inicio }} - {{ t.fim }}</option>
         </select>
       </div>
 

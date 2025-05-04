@@ -35,7 +35,7 @@ function gotoLogin(){
   <body>
   <header class="header">
     <div class="left-section">
-      <div class="logo-box" @click="gotoUC">
+      <div class="logo-box" @click="gotoHorario">
         <img class="logo" src="/icons/logo.svg">
       </div>
       <div class = notification-box>

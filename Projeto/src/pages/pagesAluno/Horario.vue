@@ -4,12 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useLoginStore } from '../../store/store.js'
 import axios from 'axios'
 
-import html2canvas from 'html2canvas'
 import { jsPDF } from 'jspdf'
-
-import { nextTick } from 'vue'
-
-import domtoimage from 'dom-to-image'
 
 const route = useRoute()
 const router = useRouter()
